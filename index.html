@@ -118,6 +118,98 @@
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
+    .pl-safe {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+    }
+
+    .pr-safe {
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    /* Consistent safe-area header height across iPad portrait/landscape & desktop */
+    .header-safe {
+      padding-top: max(0.375rem, env(safe-area-inset-top));
+      padding-bottom: 0.375rem;
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      min-height: calc(3.25rem + env(safe-area-inset-top));
+    }
+
+    /* Safe-area bottom floating offsets for toasts and drop zone */
+    .safe-bottom-toast {
+      bottom: max(1.1rem, calc(env(safe-area-inset-bottom) + 0.65rem));
+    }
+
+    /* macOS-inspired folder tab controls (red close, yellow palette, green rename) */
+    .mac-dot {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0.5px solid rgba(0, 0, 0, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+      transition: transform 120ms var(--ease-out), filter 120ms var(--ease-out);
+    }
+    /* Expand invisible tap area for reliable iPad touch hits */
+    .mac-dot::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+    .mac-dot svg {
+      width: 7.5px;
+      height: 7.5px;
+      opacity: 0;
+      color: rgba(20, 20, 20, 0.78);
+      transition: opacity 120ms var(--ease-out);
+    }
+    .group:hover .mac-dot svg,
+    .group:focus-within .mac-dot svg,
+    .mac-dot:focus-visible svg {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      .mac-dot svg {
+        opacity: 0.72;
+      }
+    }
+    .mac-dot:hover {
+      transform: scale(1.14);
+      filter: brightness(0.95);
+    }
+    .mac-dot:active {
+      transform: scale(0.92);
+    }
+
+    /* Bottom drop zone when dragging an item out of a folder */
+    #folder-remove-dropzone {
+      position: fixed;
+      left: 50%;
+      bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+      z-index: 60;
+      transform: translate(-50%, 16px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+    #folder-remove-dropzone[data-visible="true"] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    #folder-remove-dropzone[data-over="true"] {
+      background: var(--accent) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      transform: translate(-50%, -2px) scale(1.03);
+      box-shadow: 0 12px 30px rgba(37, 78, 245, 0.34);
+    }
+
     /* Refined subtle scrollbars */
     .thin-scroll::-webkit-scrollbar {
       width: 6px;
@@ -548,9 +640,9 @@
   <div id="library-view" class="flex h-full w-full overflow-hidden">
 
     <!-- Collapsible Left Sidebar -->
-    <aside id="library-sidebar" class="flex h-full w-[236px] shrink-0 flex-col border-r transition-all duration-200 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:-translate-x-full" style="background: var(--bg-surface); border-color: var(--border-alpha);">
+    <aside id="library-sidebar" class="flex h-full w-[236px] shrink-0 flex-col border-r transition-all duration-200 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:-translate-x-full" style="background: var(--bg-surface); border-color: var(--border-alpha); padding-left: env(safe-area-inset-left);">
       <!-- Brand Wordmark & Redesigned Geometric Layered "F" Logo -->
-      <div class="pt-safe flex h-14 shrink-0 items-center justify-between px-4">
+      <div class="header-safe flex shrink-0 items-center justify-between !px-4">
         <div class="flex items-center gap-2.5">
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-label="Folio logo">
             <rect width="32" height="32" rx="9" fill="url(#folioLogoGrad)"/>
@@ -593,7 +685,7 @@
     <!-- Main Library Content -->
     <main class="flex min-w-0 flex-1 flex-col overflow-hidden" ondragover="onMainLibraryDragOver(event)" ondrop="onMainLibraryDrop(event)">
       <!-- Minimal Top Bar: Sidebar toggle, Breadcrumbs, Icon-only Filter, Grid/List, Theme, Circular + -->
-      <header class="pt-safe flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-5" style="background: var(--bg-surface); border-color: var(--border-alpha);">
+      <header class="header-safe flex shrink-0 items-center justify-between gap-2 border-b sm:!px-5" style="background: var(--bg-surface); border-color: var(--border-alpha);">
         <div class="flex min-w-0 items-center gap-2">
           <button type="button" class="btn-press flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] hover:bg-[var(--bg-hover)]" style="color: var(--text-secondary);" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
@@ -631,11 +723,20 @@
       </div>
 
       <!-- Scrollable Library Grid / List -->
-      <div class="thin-scroll flex-1 overflow-y-auto px-3.5 py-5 sm:px-6">
+      <div class="thin-scroll pl-safe pr-safe flex-1 overflow-y-auto py-5 sm:!px-6">
         <div id="library-content" class="mx-auto w-full max-w-[1120px]"></div>
+      </div>
+
+      <!-- Bottom drop zone confirming removal out of the current folder -->
+      <div id="folder-remove-dropzone" data-visible="false" data-over="false" ondragover="onRemoveZoneDragOver(event)" ondragleave="onRemoveZoneDragLeave(event)" ondrop="onRemoveZoneDrop(event)" class="glass-bar flex items-center gap-2 rounded-full border-2 border-dashed px-5 py-2.5 text-[13px] font-semibold" style="border-color: var(--border-strong); color: var(--text-primary);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        <span id="folder-remove-dropzone-label">Drop here to remove from folder</span>
       </div>
     </main>
   </div>
+
+  <!-- Persistent Folder Color Popover (yellow tab button; closes on margin click only) -->
+  <div id="folder-color-popover" class="popover-panel glass-bar fixed z-[75] w-[228px] rounded-[16px] p-3 text-[12.5px]" style="transform-origin: top left;"></div>
 
   <!-- Quarter-Donut Fullscreen Blur Backdrop (tap margin to close) -->
   <div id="qdonut-backdrop" onclick="closeQDonut()" aria-hidden="true"></div>
@@ -686,14 +787,18 @@
   <div id="editor-view" class="hidden h-full w-full flex-col overflow-hidden">
 
     <!-- Top Editor Header -->
-    <header class="pt-safe flex h-13 shrink-0 items-center justify-between gap-2 border-b px-2.5 py-1.5 sm:px-3" style="background: var(--bg-surface); border-color: var(--border-alpha);">
+    <header class="header-safe flex shrink-0 items-center justify-between gap-2 border-b sm:!px-3.5" style="background: var(--bg-surface); border-color: var(--border-alpha);">
       <div class="flex min-w-0 items-center gap-1.5">
         <button type="button" class="btn-press flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] hover:bg-[var(--bg-hover)]" style="color: var(--text-secondary);" onclick="closeEditorToLibrary()" title="Back to Library" aria-label="Back to Library">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
+        <!-- Auto-sizing inline grid wrapper so green save dot hugs the filename precisely -->
         <div class="flex min-w-0 items-center gap-1.5">
-          <input id="editor-title-input" type="text" class="h-8 w-36 truncate rounded-[8px] bg-transparent px-1.5 text-[14px] font-semibold outline-none hover:bg-[var(--bg-hover)] focus:bg-[var(--bg-subtle)] sm:w-56" style="color: var(--text-primary);" onchange="renameActiveDoc(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Document title" />
-          <span id="save-dot" class="h-1.5 w-1.5 shrink-0 rounded-full opacity-55" style="background: #10b981;" title="Saved locally"></span>
+          <div class="relative inline-grid max-w-[148px] items-center sm:max-w-[280px] md:max-w-[380px]">
+            <span id="editor-title-mirror" aria-hidden="true" class="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-1.5 text-[14px] font-semibold">Untitled</span>
+            <input id="editor-title-input" type="text" class="col-start-1 row-start-1 h-8 w-full min-w-[3ch] truncate rounded-[8px] bg-transparent px-1.5 text-[14px] font-semibold outline-none hover:bg-[var(--bg-hover)] focus:bg-[var(--bg-subtle)]" style="color: var(--text-primary);" oninput="syncTitleMirror()" onchange="renameActiveDoc(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" aria-label="Document title" />
+          </div>
+          <span id="save-dot" class="h-1.5 w-1.5 shrink-0 rounded-full opacity-70" style="background: #10b981;" title="Saved locally"></span>
         </div>
       </div>
 
@@ -751,7 +856,7 @@
     </header>
 
     <!-- Always-Visible Document Tab Strip -->
-    <div id="document-tab-strip" class="flex h-10 shrink-0 items-center gap-1 border-b px-2.5" style="background: var(--bg-app); border-color: var(--border-alpha);">
+    <div id="document-tab-strip" class="pl-safe pr-safe flex h-10 shrink-0 items-center gap-1 border-b" style="background: var(--bg-app); border-color: var(--border-alpha);">
       <div id="document-tabs" class="thin-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1"></div>
       <button type="button" class="btn-press flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] hover:bg-[var(--bg-hover)]" style="color: var(--text-secondary);" onclick="createNewDoc('paged', 'blank', { promptRename: true })" title="New Note Tab" aria-label="New Note Tab">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -795,8 +900,8 @@
           <div id="tool-popover-content"></div>
         </div>
 
-        <!-- Scrollable Left Page Preview Sidebar (shown when layout = vertical-sidebar) -->
-        <aside id="left-page-bar" class="glass-bar thin-scroll absolute bottom-3 left-3 top-3 z-20 hidden w-[112px] flex-col items-center gap-2 overflow-y-auto rounded-[16px] p-2" aria-label="Page previews"></aside>
+        <!-- Scrollable Left Page Preview Sidebar (1.3x wider = 146px) -->
+        <aside id="left-page-bar" class="glass-bar thin-scroll absolute bottom-3 left-3 top-3 z-20 hidden w-[146px] flex-col items-center gap-2 overflow-y-auto rounded-[16px] p-2.5" aria-label="Page previews"></aside>
 
         <!-- Right-Side 3-Option Page Layout Pill Slider -->
         <div id="page-layout-pill" class="glass-bar absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center rounded-[14px] p-1" role="radiogroup" aria-label="Page arrangement">
@@ -813,7 +918,7 @@
         </div>
 
         <!-- Transient Bottom-Middle Zoom % Pill -->
-        <div id="zoom-toast" class="glass-bar font-mono-num pointer-events-none absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full px-3 py-1 text-[12px] font-semibold opacity-0 transition-opacity duration-200" style="color: var(--text-primary);">100%</div>
+        <div id="zoom-toast" class="glass-bar font-mono-num safe-bottom-toast pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-full px-3 py-1 text-[12px] font-semibold opacity-0 transition-opacity duration-200" style="color: var(--text-primary);">100%</div>
 
         <!-- Selection Action Bar (z-40 so it ALWAYS stays clear above the toolbar!) -->
         <div id="selection-action-bar" class="glass-bar fixed z-40 hidden items-center gap-1 rounded-[14px] px-2 py-1.5 text-[12px] font-medium"></div>
@@ -838,7 +943,7 @@
   </div>
 
   <!-- Toast Notification Stack -->
-  <div id="toast-stack" class="pointer-events-none fixed bottom-5 left-1/2 z-[90] flex -translate-x-1/2 flex-col items-center gap-1.5"></div>
+  <div id="toast-stack" class="safe-bottom-toast pointer-events-none fixed left-1/2 z-[90] flex -translate-x-1/2 flex-col items-center gap-1.5"></div>
 
   <script>
     /* =========================================================================
@@ -852,9 +957,15 @@
     const PAGE_GAP = 42;
     const PT_STRIDE = 6; // Packed Float32Array: [x, y, pressure, tiltX, tiltY, t]
 
-    const FOLDER_COLORS = ['#3b66ff', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
+    // Expanded curated folder colors (16 shades)
+    const FOLDER_COLORS = [
+      '#3b66ff', '#0284c7', '#0891b2', '#0d9488',
+      '#10b981', '#65a30d', '#ca8a04', '#f59e0b',
+      '#f97316', '#ef4444', '#e11d48', '#db2777',
+      '#a855f7', '#7c3aed', '#64748b', '#334155',
+    ];
 
-    // Calm curated palettes (no cluttered rainbow)
+    // Universal unlocked color palettes
     const PEN_SWATCHES = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#c26d09', '#6d28d9', '#0f766e', '#64748b', '#9d174d'];
     const HL_SWATCHES = ['#fde68a', '#bae6fd', '#bbf7d0', '#fbcfe8', '#ddd6fe'];
     const LASER_SWATCHES = ['#ef4444', '#f97316', '#3b82f6', '#ec4899'];
@@ -865,7 +976,8 @@
       eraser: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M5.5 14.5L14 6l5 5-8.5 8.5a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8z"/></svg>',
       rectSelect: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="3.2 2.8"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg>',
       lasso: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>',
-      laser: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 19.8l9.2-9.2a1.7 1.7 0 0 0 0-2.4l-.6-.6a1.7 1.7 0 0 0-2.4 0l-9.2 9.2" transform="translate(1 1) scale(0.86)"/><circle cx="18.2" cy="5.8" r="1.9" fill="currentColor" stroke="none"/><path d="M18.2 1.8v1.1M22.2 5.8h-1.1M21 3l-.8.8M14.2 8.2l1.6-1.6"/></svg>',
+      // Redesigned clean diagonal laser pointer with focused beam & glowing dot
+      laser: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.7 17.7l6.5-6.5 2.6 2.6-6.5 6.5a1.85 1.85 0 0 1-2.6-2.6z"/><path d="M13.1 10.9l3.3-3.3"/><circle cx="18.2" cy="5.8" r="2" fill="currentColor" stroke="none"/><path d="M18.2 2v1M22 5.8h-1M20.9 3.1l-.7.7"/></svg>',
       addPage: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
       folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.66 0 1.3.26 1.77.73L13 6.3h5.5A2.5 2.5 0 0 1 21 8.8v8.7A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11z"/></svg>',
       grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -877,25 +989,18 @@
       handRead: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8l-1.3-1.3a2 2 0 0 0-2.8 2.8L7 21h9a4 4 0 0 0 4-4v-6a2 2 0 0 0-2-2z"/></svg>',
     };
 
+    // Highlighter moved to the right of Eraser
     const TOOL_DEFS = [
       { id: 'pen', label: 'Pen (P)' },
-      { id: 'highlighter', label: 'Highlighter (H)' },
       { id: 'eraser', label: 'Eraser (E)' },
+      { id: 'highlighter', label: 'Highlighter (H)' },
       { id: 'rectSelect', label: 'Rect Select (R)' },
       { id: 'lasso', label: 'Free Select (L)' },
       { id: 'laser', label: 'Laser Pen (Z)' },
     ];
 
-    // 7 Quick Preset colors visible right on the toolbar (5 pen inks + 2 highlighters)
-    const DEFAULT_PRESETS = [
-      { tool: 'pen', color: '#181a1f', size: 2.8, style: 'fountain' },
-      { tool: 'pen', color: '#254ef5', size: 2.8, style: 'ballpoint' },
-      { tool: 'pen', color: '#c92a2a', size: 2.8, style: 'fountain' },
-      { tool: 'pen', color: '#197352', size: 2.8, style: 'fountain' },
-      { tool: 'pen', color: '#c26d09', size: 2.8, style: 'fountain' },
-      { tool: 'highlighter', color: '#fde68a', size: 18 },
-      { tool: 'highlighter', color: '#bae6fd', size: 18 },
-    ];
+    // Universal unlocked color swatches on toolbar (no locked pen styles or highlighter squares)
+    const DEFAULT_PALETTE_COLORS = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#c26d09', '#6d28d9', '#64748b'];
 
     /* =========================================================================
        2. GLOBAL APPLICATION STATE
@@ -929,9 +1034,9 @@
         eraser: { radius: 7, mode: 'slice', target: 'all' },
         rectSelect: { filter: 'all' },
         lasso: { filter: 'all' },
-        laser: { color: '#ef4444', size: 6.5, stayMs: 1000 },
+        laser: { color: '#ef4444', size: 6.5, stayMs: 800 },
       },
-      presets: DEFAULT_PRESETS.map((p) => ({ ...p })),
+      paletteColors: [...DEFAULT_PALETTE_COLORS],
 
       camera: { x: 0, y: 0, scale: 1 },
       selectedIds: new Set(),
@@ -954,17 +1059,21 @@
     let baseCtx = null;
     let activeCanvas = null;
     let activeCtx = null;
+    let eraserScratchCanvas = null;
+    let eraserScratchCtx = null;
     let toolbarRO = null;
     let saveTimer = null;
     let zoomToastTimer = null;
     let leftThumbTimer = null;
     let modalSaveCallback = null;
     let currentToolPopoverId = null;
+    let activeColorFolderId = null;
 
     // Live input trackers
     const activeTouches = new Map();
     let penPointerId = null;
     let liveStroke = null;
+    let liveStrokePointerId = null;
     let liveStrokePageIdx = 0;
     let shapeHoldTimer = null;
     let lastRawPointerPos = null;
@@ -991,9 +1100,12 @@
     let draggedTabDocId = null;
     let draggedDocId = null;
     let draggedFolderId = null;
+    let lastDeletedFolderUndo = null;
     let toolbarDragState = null;
     let splitResizeState = null;
-    let pdfDocCache = new Map();
+    let pdfDocCache = new Map(); // docId -> PDFDocumentProxy
+    let pdfPageRenderCache = new Map(); // `${docId}_${pageNum}_${tier}` -> { canvas, w, h, ts }
+    let pdfPendingRenders = new Set();
     let imageCache = new Map();
     let dbPromise = null;
     let pdfjsReady = false;
@@ -1061,7 +1173,7 @@
         librarySortDir: state.librarySortDir,
         foldersOnTop: state.foldersOnTop,
         mouseDraws: state.mouseDraws,
-        presets: state.presets,
+        paletteColors: state.paletteColors,
       });
     }
 
@@ -1100,6 +1212,8 @@
         starred: !!raw?.starred,
         trashed: !!raw?.trashed,
         hasPdf: !!raw?.hasPdf,
+        pdfStorageKey: raw?.pdfStorageKey || null,
+        pdfAspect: raw?.pdfAspect || null,
         pdfDataUrl: raw?.pdfDataUrl || null,
         updatedAt: raw?.updatedAt || Date.now(),
         pages: Array.isArray(raw?.pages) && raw.pages.length > 0 ? raw.pages : [{ id: uid('pg'), template: 'blank', strokes: [], items: [] }],
@@ -1109,6 +1223,7 @@
         id: p?.id || uid('pg'),
         template: ['blank', 'ruled', 'dot', 'cornell', 'graph', 'isometric'].includes(p?.template) ? p.template : (safe.type === 'board' ? 'dot' : 'blank'),
         pdfPage: p?.pdfPage || null,
+        pdfThumb: p?.pdfThumb || null,
         strokes: Array.isArray(p?.strokes)
           ? p.strokes.map((s) => {
               const rawPts = Array.isArray(s.pts) ? s.pts : (s.pts instanceof Float32Array ? Array.from(s.pts) : []);
@@ -1165,7 +1280,6 @@
       const clean = String(hex || '#181a1f').replace('#', '').trim();
       const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean.padEnd(6, '0').slice(0, 6);
       const n = parseInt(full, 16);
-      if (Number.isNaN(n)) return { r: 24, g: 26, b: 31 };
       return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
 
@@ -1178,44 +1292,85 @@
       return state.theme === 'dark' && state.darkPaperInvert;
     }
 
-    // Automatically maps dark black ink to crisp bone white when Dark Paper is active
-    function adaptInkColor(hex, darkPaper, isHighlighter = false) {
-      if (!darkPaper || isHighlighter) return hex;
+    function adaptInkColor(hex, darkPaper, isHL = false) {
+      if (!darkPaper || isHL) return hex || (isHL ? '#fde68a' : '#181a1f');
       const { r, g, b } = hexToRgb(hex);
-      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      if (lum < 0.22) return '#f1f0eb';
-      if (lum < 0.38 && Math.abs(r - g) < 28 && Math.abs(g - b) < 28) return '#cbd5e1';
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      // Remap dark inks (like Ink Black) to bone white on dark paper
+      if (lum < 0.24) return '#f1f0eb';
+      // Lift darker saturated tones so strokes stay legible on dark paper
+      if (lum < 0.42) {
+        const lr = Math.min(255, Math.round(r + (255 - r) * 0.36));
+        const lg = Math.min(255, Math.round(g + (255 - g) * 0.36));
+        const lb = Math.min(255, Math.round(b + (255 - b) * 0.36));
+        return `rgb(${lr}, ${lg}, ${lb})`;
+      }
       return hex;
     }
 
     function formatRelTime(ts) {
       const diff = Math.max(0, Date.now() - (ts || Date.now()));
-      const mins = Math.floor(diff / 60000);
-      if (mins < 1) return 'Just now';
-      if (mins < 60) return `${mins}m ago`;
-      const hrs = Math.floor(mins / 60);
-      if (hrs < 24) return `${hrs}h ago`;
-      const days = Math.floor(hrs / 24);
-      if (days < 7) return `${days}d ago`;
+      const m = Math.floor(diff / 60000);
+      if (m < 1) return 'Just now';
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      const d = Math.floor(h / 24);
+      if (d < 7) return `${d}d ago`;
       return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     }
 
-    function showToast(msg) {
+    function dbDelete(key) {
+      return openDB().then((db) => {
+        if (!db) { delete memoryFallbackStore[key]; return; }
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_STATE, 'readwrite');
+            tx.objectStore(STORE_STATE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch {
+            resolve();
+          }
+        });
+      });
+    }
+
+    function syncTitleMirror() {
+      const inp = document.getElementById('editor-title-input');
+      const mir = document.getElementById('editor-title-mirror');
+      if (!inp || !mir) return;
+      mir.textContent = (inp.value || inp.placeholder || 'Untitled') + '\u200b';
+    }
+
+    function showToast(msg, actionLabel = null, actionFn = null) {
       const stack = document.getElementById('toast-stack');
       if (!stack) return;
       const el = document.createElement('div');
-      el.className = 'glass-bar rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all duration-200';
+      el.className = 'glass-bar pointer-events-auto flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all duration-200';
       el.style.color = 'var(--text-primary)';
       el.style.opacity = '0';
       el.style.transform = 'translateY(8px)';
-      el.textContent = msg;
+      const txt = document.createElement('span');
+      txt.textContent = msg;
+      el.appendChild(txt);
+      if (actionLabel && typeof actionFn === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-press rounded-full px-2 py-0.5 text-[11.5px] font-semibold';
+        btn.style.background = 'var(--accent-soft)';
+        btn.style.color = 'var(--accent)';
+        btn.textContent = actionLabel;
+        btn.onclick = () => { actionFn(); el.remove(); };
+        el.appendChild(btn);
+      }
       stack.appendChild(el);
       requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; });
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(4px)';
         setTimeout(() => el.remove(), 220);
-      }, 2100);
+      }, actionLabel ? 3600 : 2100);
     }
 
     function showZoomToast() {
@@ -1453,10 +1608,15 @@
       baseCanvas.height = Math.round(h * dpr);
       activeCanvas.width = Math.round(w * dpr);
       activeCanvas.height = Math.round(h * dpr);
+      if (!eraserScratchCanvas) eraserScratchCanvas = document.createElement('canvas');
+      eraserScratchCanvas.width = Math.round(w * dpr);
+      eraserScratchCanvas.height = Math.round(h * dpr);
       baseCtx = baseCanvas.getContext('2d');
       activeCtx = activeCanvas.getContext('2d');
+      eraserScratchCtx = eraserScratchCanvas.getContext('2d');
       baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       activeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      eraserScratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderBase();
       renderActive();
     }
@@ -1476,10 +1636,11 @@
         state.camera.y = h / 2 - b.cy * state.camera.scale + 12;
       } else {
         const o = getPageOrigin(state.activePageIndex);
-        const leftReserve = (state.pageLayout === 'vertical-sidebar' ? 132 : 24) + (state.toolbarDock === 'left' ? 60 : 0);
-        const rightReserve = 60 + (state.toolbarDock === 'right' ? 60 : 0);
-        const topReserve = state.toolbarDock === 'top' ? 74 : 28;
-        const botReserve = state.toolbarDock === 'bottom' ? 78 : 28;
+        // Reserve extra space for the 1.3x wider left page preview bar (146px + padding)
+        const leftReserve = (state.pageLayout === 'vertical-sidebar' ? 170 : 24) + (state.toolbarDock === 'left' ? 62 : 0);
+        const rightReserve = 62 + (state.toolbarDock === 'right' ? 62 : 0);
+        const topReserve = state.toolbarDock === 'top' ? 76 : 28;
+        const botReserve = state.toolbarDock === 'bottom' ? 82 : 28;
         const availW = Math.max(200, w - leftReserve - rightReserve);
         const availH = Math.max(240, h - topReserve - botReserve);
         const scale = Math.min(availW / PAGE_W, availH / PAGE_H, 1.05);
@@ -1565,6 +1726,122 @@
       return img;
     }
 
+    /* =========================================================================
+       LIVE MULTI-TIER VECTOR PDF.JS RENDERER (Eliminates pixelation at any zoom)
+       ========================================================================= */
+    async function getLoadedPdfDoc(doc) {
+      if (!doc || !doc.hasPdf) return null;
+      if (pdfDocCache.has(doc.id)) return pdfDocCache.get(doc.id);
+      if (!doc.pdfStorageKey) return null;
+      try {
+        const buf = await dbGet(doc.pdfStorageKey);
+        if (!buf) return null;
+        const pdfjs = await ensurePdfJs();
+        const bytes = buf instanceof ArrayBuffer ? buf.slice(0) : (buf.buffer ? buf.buffer.slice(0) : buf);
+        const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+        pdfDocCache.set(doc.id, pdf);
+        return pdf;
+      } catch (err) {
+        console.warn('PDF load error:', err);
+        return null;
+      }
+    }
+
+    function getDesiredPdfScale() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const target = Math.max(2.0, dpr * Math.max(1, state.camera.scale) * 1.15);
+      // Quantize to tidy tiers so zooming caches smoothly without re-rendering constantly
+      if (target >= 3.2) return 3.6;
+      if (target >= 2.4) return 2.8;
+      return 2.0;
+    }
+
+    function findBestCachedPdfCanvas(docId, pageNum, desiredScale) {
+      const exactKey = `${docId}_${pageNum}_${desiredScale}`;
+      if (pdfPageRenderCache.has(exactKey)) {
+        const entry = pdfPageRenderCache.get(exactKey);
+        entry.ts = performance.now();
+        return { entry, exact: true };
+      }
+      // Fallback to highest already-rendered tier for zero blank flicker
+      let best = null;
+      for (const [k, v] of pdfPageRenderCache.entries()) {
+        if (k.startsWith(`${docId}_${pageNum}_`)) {
+          if (!best || v.scale > best.scale) best = v;
+        }
+      }
+      return { entry: best, exact: false };
+    }
+
+    function evictPdfRenderCache() {
+      if (pdfPageRenderCache.size <= 16) return;
+      const entries = Array.from(pdfPageRenderCache.entries()).sort((a, b) => a[1].ts - b[1].ts);
+      while (entries.length > 12) {
+        const [oldKey] = entries.shift();
+        pdfPageRenderCache.delete(oldKey);
+      }
+    }
+
+    function requestPdfPageRender(doc, pageNum, desiredScale, onReady) {
+      const key = `${doc.id}_${pageNum}_${desiredScale}`;
+      if (pdfPageRenderCache.has(key) || pdfPendingRenders.has(key)) return;
+      pdfPendingRenders.add(key);
+      getLoadedPdfDoc(doc).then(async (pdf) => {
+        if (!pdf) return;
+        const page = await pdf.getPage(pageNum);
+        const rawVp = page.getViewport({ scale: 1 });
+        // Clamp below iOS Safari max canvas area (~12MP safe budget)
+        const maxScaleByEdge = 3200 / Math.max(rawVp.width, rawVp.height, 1);
+        const safeScale = Math.min(desiredScale, maxScaleByEdge);
+        const vp = page.getViewport({ scale: safeScale });
+        const c = document.createElement('canvas');
+        c.width = Math.round(vp.width);
+        c.height = Math.round(vp.height);
+        const cctx = c.getContext('2d', { alpha: false });
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: cctx, viewport: vp }).promise;
+        pdfPageRenderCache.set(key, { canvas: c, w: c.width, h: c.height, scale: desiredScale, ts: performance.now() });
+        evictPdfRenderCache();
+        if (onReady) onReady();
+      }).catch((err) => {
+        console.warn('PDF page render error:', err);
+      }).finally(() => {
+        pdfPendingRenders.delete(key);
+      });
+    }
+
+    function drawPdfPageBackground(ctx, doc, pg, targetW, targetH, onReady, allowUpgrade = true) {
+      if (!pg.pdfPage) return false;
+      const desired = allowUpgrade ? getDesiredPdfScale() : 1.5;
+      const { entry, exact } = findBestCachedPdfCanvas(doc.id, pg.pdfPage, desired);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      if (entry) {
+        const fit = Math.min(targetW / entry.w, targetH / entry.h);
+        const dw = entry.w * fit;
+        const dh = entry.h * fit;
+        ctx.drawImage(entry.canvas, (targetW - dw) / 2, (targetH - dh) / 2, dw, dh);
+      } else if (pg.pdfThumb) {
+        const img = getOrLoadImage(pg.pdfThumb, onReady);
+        if (img && img.complete && img.naturalWidth > 0) {
+          const fit = Math.min(targetW / img.naturalWidth, targetH / img.naturalHeight);
+          const dw = img.naturalWidth * fit;
+          const dh = img.naturalHeight * fit;
+          ctx.drawImage(img, (targetW - dw) / 2, (targetH - dh) / 2, dw, dh);
+        }
+      }
+      ctx.restore();
+
+      if (allowUpgrade && !exact) {
+        requestPdfPageRender(doc, pg.pdfPage, desired, onReady);
+      }
+      return true;
+    }
+
     function drawPageItems(ctx, page, darkPaper, onImgLoad) {
       for (const it of (page.items || [])) {
         if (it.type === 'text') {
@@ -1579,7 +1856,11 @@
         } else if (it.type === 'image' && it.src) {
           const img = getOrLoadImage(it.src, onImgLoad);
           if (img && img.complete && img.naturalWidth > 0) {
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, it.x || 0, it.y || 0, it.w || 300, it.h || 200);
+            ctx.restore();
           }
         }
       }
@@ -1602,7 +1883,7 @@
       return lines;
     }
 
-    // Smooth continuous variable-width ribbon polygon renderer for Pen (Fountain/Ballpoint/Brush)
+    // Gap-free variable-width stroke renderer (fixes Fountain & Brush dropouts & refines Ballpoint width)
     function drawRibbonStroke(ctx, stroke, darkPaper) {
       const pts = stroke.pts;
       if (!pts || pts.length < PT_STRIDE) return;
@@ -1624,16 +1905,17 @@
         return;
       }
 
-      // Clean uniform stroke for auto-snapped shapes, ballpoint, or 1-point taps
+      // Finer, crisper Ballpoint width (0.62x) & uniform snapped shapes
       if (stroke.isShape || stroke.style === 'ballpoint' || n < 3) {
+        const bpWidth = stroke.isShape ? stroke.size : Math.max(0.9, stroke.size * 0.62);
         ctx.strokeStyle = drawCol;
         ctx.fillStyle = drawCol;
-        ctx.lineWidth = stroke.size;
+        ctx.lineWidth = bpWidth;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         if (n === 1) {
           ctx.beginPath();
-          ctx.arc(pts[0], pts[1], stroke.size * 0.5, 0, Math.PI * 2);
+          ctx.arc(pts[0], pts[1], bpWidth * 0.5, 0, Math.PI * 2);
           ctx.fill();
         } else {
           drawSmoothPolyline(ctx, pts);
@@ -1643,62 +1925,52 @@
         return;
       }
 
-      // Variable-width ribbon polygon (fountain & brush)
-      const left = [];
-      const right = [];
+      // Variable-width quadratic Bézier segments with round caps/joins
+      // Eliminates polygon self-intersection holes so Fountain & Brush NEVER drop out mid-stroke!
       const brushMode = stroke.style === 'brush';
-
-      for (let i = 0; i < n; i++) {
-        const x = pts[i * PT_STRIDE];
-        const y = pts[i * PT_STRIDE + 1];
-        const p = Math.max(0.12, Math.min(1, pts[i * PT_STRIDE + 2] || 0.5));
-        const prevIdx = Math.max(0, i - 1);
-        const nextIdx = Math.min(n - 1, i + 1);
-        const dx = pts[nextIdx * PT_STRIDE] - pts[prevIdx * PT_STRIDE];
-        const dy = pts[nextIdx * PT_STRIDE + 1] - pts[prevIdx * PT_STRIDE + 1];
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len;
-        const ny = dx / len;
-
-        // Slight start/end taper for organic pen feel
-        const edgeFade = Math.min(1, i / 2.2, (n - 1 - i) / 2.4 + 0.35);
-        const wFactor = brushMode ? (0.28 + p * 1.38) * edgeFade : (0.52 + p * 0.86) * (0.72 + 0.28 * edgeFade);
-        const r = Math.max(0.45, stroke.size * 0.5 * wFactor);
-        left.push([x + nx * r, y + ny * r]);
-        right.push([x - nx * r, y - ny * r]);
-      }
-
+      ctx.strokeStyle = drawCol;
       ctx.fillStyle = drawCol;
-      ctx.beginPath();
-      ctx.moveTo(left[0][0], left[0][1]);
-      for (let i = 1; i < left.length - 1; i++) {
-        const mx = (left[i][0] + left[i + 1][0]) * 0.5;
-        const my = (left[i][1] + left[i + 1][1]) * 0.5;
-        ctx.quadraticCurveTo(left[i][0], left[i][1], mx, my);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const widthAt = (i) => {
+        const p = Math.max(0.14, Math.min(1, Number.isFinite(pts[i * PT_STRIDE + 2]) ? pts[i * PT_STRIDE + 2] : 0.55));
+        const edgeFade = Math.min(1, i / 1.8, (n - 1 - i) / 2.2 + 0.42);
+        const factor = brushMode ? (0.28 + p * 1.32) * (0.62 + 0.38 * edgeFade) : (0.44 + p * 0.72) * (0.76 + 0.24 * edgeFade);
+        return Math.max(0.75, stroke.size * factor);
+      };
+
+      const evalQuad = (x0, y0, cx, cy, x1, y1, t) => {
+        const u = 1 - t;
+        return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
+      };
+
+      let prevX = pts[0], prevY = pts[1], prevW = widthAt(0);
+      for (let i = 1; i < n; i++) {
+        const cx = pts[i * PT_STRIDE];
+        const cy = pts[i * PT_STRIDE + 1];
+        const endX = (i < n - 1) ? (cx + pts[(i + 1) * PT_STRIDE]) * 0.5 : cx;
+        const endY = (i < n - 1) ? (cy + pts[(i + 1) * PT_STRIDE + 1]) * 0.5 : cy;
+        const w1 = (i < n - 1) ? (widthAt(i) + widthAt(i + 1)) * 0.5 : widthAt(i);
+        const segDist = Math.hypot(endX - prevX, endY - prevY);
+        const steps = Math.max(1, Math.min(6, Math.ceil(segDist / 6)));
+
+        let sx = prevX, sy = prevY;
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          const [ex, ey] = evalQuad(prevX, prevY, cx, cy, endX, endY, t);
+          ctx.lineWidth = prevW + (w1 - prevW) * t;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          sx = ex;
+          sy = ey;
+        }
+        prevX = endX;
+        prevY = endY;
+        prevW = w1;
       }
-      ctx.lineTo(left[left.length - 1][0], left[left.length - 1][1]);
-
-      // Rounded tail cap
-      const last = left.length - 1;
-      const tailX = (left[last][0] + right[last][0]) * 0.5;
-      const tailY = (left[last][1] + right[last][1]) * 0.5;
-      const tailR = Math.hypot(left[last][0] - right[last][0], left[last][1] - right[last][1]) * 0.5;
-      ctx.lineTo(right[last][0], right[last][1]);
-      ctx.arc(tailX, tailY, Math.max(0.3, tailR), Math.atan2(left[last][1] - tailY, left[last][0] - tailX), Math.atan2(right[last][1] - tailY, right[last][0] - tailX), true);
-
-      for (let i = right.length - 2; i >= 1; i--) {
-        const mx = (right[i][0] + right[i - 1][0]) * 0.5;
-        const my = (right[i][1] + right[i - 1][1]) * 0.5;
-        ctx.quadraticCurveTo(right[i][0], right[i][1], mx, my);
-      }
-      ctx.lineTo(right[0][0], right[0][1]);
-      ctx.closePath();
-      ctx.fill();
-
-      // Rounded start cap
-      ctx.beginPath();
-      ctx.arc(pts[0], pts[1], Math.hypot(left[0][0] - right[0][0], left[0][1] - right[0][1]) * 0.5, 0, Math.PI * 2);
-      ctx.fill();
 
       ctx.restore();
     }
@@ -1757,16 +2029,17 @@
         // Paged notes: render pages intersecting viewport
         for (let i = 0; i < activeDoc.pages.length; i++) {
           const o = getPageOrigin(i);
-          const sc1 = worldToScreen(o.x, o.y);
-          const sc2 = worldToScreen(o.x + PAGE_W, o.y + PAGE_H);
-          if (sc2.x < -60 || sc1.x > w + 60 || sc2.y < -60 || sc1.y > h + 60) continue;
-
-          // Sheet shadow & paper fill
+          const tl = worldToScreen(o.x, o.y);
+          const br = worldToScreen(o.x + PAGE_W, o.y + PAGE_H);
+          if (br.x < -80 || tl.x > w + 80 || br.y < -80 || tl.y > h + 80) continue;
+          // Sheet shadow & paper fill (PDF pages stay crisp white paper so diagrams keep accurate color)
+          const pg = activeDoc.pages[i];
+          const isPdfPage = !!pg.pdfPage;
           baseCtx.save();
           baseCtx.shadowColor = darkPaper ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.09)';
           baseCtx.shadowBlur = 22;
           baseCtx.shadowOffsetY = 6;
-          baseCtx.fillStyle = darkPaper ? '#1d1f26' : '#fdfcf9';
+          baseCtx.fillStyle = isPdfPage ? '#ffffff' : (darkPaper ? '#1d1f26' : '#fdfcf9');
           baseCtx.beginPath();
           baseCtx.roundRect ? baseCtx.roundRect(o.x, o.y, PAGE_W, PAGE_H, 8) : baseCtx.rect(o.x, o.y, PAGE_W, PAGE_H);
           baseCtx.fill();
@@ -1779,16 +2052,19 @@
           baseCtx.clip();
           baseCtx.translate(o.x, o.y);
 
-          const pg = activeDoc.pages[i];
-          drawTemplate(baseCtx, pg.template, PAGE_W, PAGE_H, darkPaper);
-          drawPageItems(baseCtx, pg, darkPaper, () => renderBase());
+          if (isPdfPage) {
+            drawPdfPageBackground(baseCtx, activeDoc, pg, PAGE_W, PAGE_H, () => renderBase(), true);
+          } else {
+            drawTemplate(baseCtx, pg.template, PAGE_W, PAGE_H, darkPaper);
+          }
+          drawPageItems(baseCtx, pg, isPdfPage ? false : darkPaper, () => renderBase());
 
           // Highlighters render underneath dark ink
           for (const s of pg.strokes) {
             if (s.tool === 'highlighter') {
               baseCtx.save();
               baseCtx.translate(-o.x, -o.y);
-              drawRibbonStroke(baseCtx, s, darkPaper);
+              drawRibbonStroke(baseCtx, s, isPdfPage ? false : darkPaper);
               baseCtx.restore();
             }
           }
@@ -1796,7 +2072,7 @@
             if (s.tool !== 'highlighter') {
               baseCtx.save();
               baseCtx.translate(-o.x, -o.y);
-              drawRibbonStroke(baseCtx, s, darkPaper);
+              drawRibbonStroke(baseCtx, s, isPdfPage ? false : darkPaper);
               baseCtx.restore();
             }
           }
@@ -1826,13 +2102,14 @@
       // 1. Live in-progress stroke (clipped to page on paged notes)
       if (liveStroke) {
         activeCtx.save();
+        const isPdfLive = activeDoc.type !== 'board' && !!activeDoc.pages[liveStrokePageIdx]?.pdfPage;
         if (activeDoc.type !== 'board') {
           const o = getPageOrigin(liveStrokePageIdx);
           activeCtx.beginPath();
           activeCtx.rect(o.x, o.y, PAGE_W, PAGE_H);
           activeCtx.clip();
         }
-        drawRibbonStroke(activeCtx, liveStroke, darkPaper);
+        drawRibbonStroke(activeCtx, liveStroke, isPdfLive ? false : darkPaper);
         activeCtx.restore();
       }
 
@@ -1888,55 +2165,69 @@
 
       // 5. Rectangular Select dashed box
       if (rectSelectStart && rectSelectEnd) {
-        const rx = Math.min(rectSelectStart.x, rectSelectEnd.x);
-        const ry = Math.min(rectSelectStart.y, rectSelectEnd.y);
+        const x = Math.min(rectSelectStart.x, rectSelectEnd.x);
+        const y = Math.min(rectSelectStart.y, rectSelectEnd.y);
         const rw = Math.abs(rectSelectEnd.x - rectSelectStart.x);
         const rh = Math.abs(rectSelectEnd.y - rectSelectStart.y);
         activeCtx.save();
-        activeCtx.fillStyle = 'rgba(37, 78, 245, 0.08)';
         activeCtx.strokeStyle = '#254ef5';
-        activeCtx.lineWidth = 1.5 / state.camera.scale;
-        activeCtx.setLineDash([5 / state.camera.scale, 4 / state.camera.scale]);
-        activeCtx.fillRect(rx, ry, rw, rh);
-        activeCtx.strokeRect(rx, ry, rw, rh);
+        activeCtx.fillStyle = 'rgba(37, 78, 245, 0.08)';
+        activeCtx.lineWidth = 1.6 / state.camera.scale;
+        activeCtx.setLineDash([6 / state.camera.scale, 4 / state.camera.scale]);
+        activeCtx.fillRect(x, y, rw, rh);
+        activeCtx.strokeRect(x, y, rw, rh);
         activeCtx.restore();
       }
 
-      // 6. Sleek unified tapered translucent blue Eraser trail + live radius ring
-      if (eraserTrail.length > 1) {
+      // 6. Silky single-alpha scratch-canvas Eraser trail (zero twisting/kinking in tight circles!)
+      if (eraserTrail.length > 1 && eraserScratchCanvas && eraserScratchCtx) {
         const now = performance.now();
-        eraserTrail = eraserTrail.filter((p) => p.break || (now - p.t) < 260);
-        // Group contiguous non-break segments
-        let seg = [];
-        const flushSeg = (arr) => {
+        eraserTrail = eraserTrail.filter((p) => p.break || (now - p.t) < 280);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        eraserScratchCtx.save();
+        eraserScratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        eraserScratchCtx.clearRect(0, 0, w, h);
+        eraserScratchCtx.translate(state.camera.x, state.camera.y);
+        eraserScratchCtx.scale(state.camera.scale, state.camera.scale);
+        eraserScratchCtx.strokeStyle = '#38bdf8';
+        eraserScratchCtx.lineCap = 'round';
+        eraserScratchCtx.lineJoin = 'round';
+
+        const drawScratchGroup = (arr) => {
           if (arr.length < 2) return;
-          const left = [], right = [];
-          for (let i = 0; i < arr.length; i++) {
-            const age = Math.max(0, Math.min(1, (now - arr[i].t) / 260));
-            const width = Math.max(0.8, (state.toolSettings.eraser.radius * 1.15) * (1 - age * 0.72));
-            const prev = arr[Math.max(0, i - 1)];
-            const next = arr[Math.min(arr.length - 1, i + 1)];
-            const dx = next.x - prev.x, dy = next.y - prev.y;
-            const len = Math.hypot(dx, dy) || 1;
-            const nx = -dy / len, ny = dx / len;
-            left.push([arr[i].x + nx * width, arr[i].y + ny * width]);
-            right.push([arr[i].x - nx * width, arr[i].y - ny * width]);
+          const maxW = Math.max(2.6, state.toolSettings.eraser.radius * 1.9);
+          for (let i = 1; i < arr.length; i++) {
+            const p0 = arr[i - 1];
+            const p1 = arr[i];
+            const age = Math.max(0, Math.min(1, (now - p1.t) / 280));
+            const lw = Math.max(0.9, maxW * (1 - age * 0.78));
+            const mx = (p0.x + p1.x) * 0.5;
+            const my = (p0.y + p1.y) * 0.5;
+            const prevMx = i > 1 ? (arr[i - 2].x + p0.x) * 0.5 : p0.x;
+            const prevMy = i > 1 ? (arr[i - 2].y + p0.y) * 0.5 : p0.y;
+            eraserScratchCtx.lineWidth = lw;
+            eraserScratchCtx.beginPath();
+            eraserScratchCtx.moveTo(prevMx, prevMy);
+            eraserScratchCtx.quadraticCurveTo(p0.x, p0.y, mx, my);
+            if (i === arr.length - 1) eraserScratchCtx.lineTo(p1.x, p1.y);
+            eraserScratchCtx.stroke();
           }
-          activeCtx.save();
-          activeCtx.fillStyle = 'rgba(56, 189, 248, 0.34)';
-          activeCtx.beginPath();
-          activeCtx.moveTo(left[0][0], left[0][1]);
-          for (let i = 1; i < left.length; i++) activeCtx.lineTo(left[i][0], left[i][1]);
-          for (let i = right.length - 1; i >= 0; i--) activeCtx.lineTo(right[i][0], right[i][1]);
-          activeCtx.closePath();
-          activeCtx.fill();
-          activeCtx.restore();
         };
+
+        let seg = [];
         for (const p of eraserTrail) {
-          if (p.break) { flushSeg(seg); seg = []; }
+          if (p.break) { drawScratchGroup(seg); seg = []; }
           else seg.push(p);
         }
-        flushSeg(seg);
+        drawScratchGroup(seg);
+        eraserScratchCtx.restore();
+
+        // Blit scratch trail once in screen space with single uniform translucency
+        activeCtx.save();
+        activeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        activeCtx.globalAlpha = 0.36;
+        activeCtx.drawImage(eraserScratchCanvas, 0, 0, w, h);
+        activeCtx.restore();
       }
 
       if (state.activeTool === 'eraser' && eraserHoverPos) {
@@ -1954,7 +2245,7 @@
       // 7. Smooth translucent red writing Laser Pen (continuous Bézier strokes!)
       if (laserStrokes.length > 0) {
         const now = performance.now();
-        const stayMs = state.toolSettings.laser.stayMs ?? 1000;
+        const stayMs = state.toolSettings.laser.stayMs ?? 800;
         const fadeDur = 440;
         const elapsedSinceWrite = activeLaserStroke ? 0 : Math.max(0, now - laserLastActivity - stayMs);
         const alphaMult = Math.max(0, 1 - elapsedSinceWrite / fadeDur);
@@ -2112,6 +2403,7 @@
           raw: [[clamped.x, clamped.y, pressure, e.tiltX || 0, e.tiltY || 0, performance.now()]],
           pts: new Float32Array([clamped.x, clamped.y, pressure, e.tiltX || 0, e.tiltY || 0, performance.now()]),
         };
+        liveStrokePointerId = e.pointerId;
         lastRawPointerPos = { x: clamped.x, y: clamped.y };
         scheduleShapeHold();
         renderActive();
@@ -2200,8 +2492,10 @@
         return;
       }
 
-      if (liveStroke && !liveStroke.isShape) {
-        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      if (liveStroke && !liveStroke.isShape && (liveStrokePointerId === null || e.pointerId === liveStrokePointerId)) {
+        // Guard against WebKit/iPad Safari returning empty array from getCoalescedEvents()
+        const rawEvents = (typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null) || [];
+        const events = rawEvents.length > 0 ? rawEvents : [e];
         const stab = state.activeTool === 'pen' ? (state.toolSettings.pen.stabilizer || 0) : 0.1;
         for (const ev of events) {
           const er = activeCanvas.getBoundingClientRect();
@@ -2210,8 +2504,8 @@
           const prev = liveStroke.raw[liveStroke.raw.length - 1];
           const nx = prev[0] + (cl.x - prev[0]) * (1 - stab * 0.65);
           const ny = prev[1] + (cl.y - prev[1]) * (1 - stab * 0.65);
-          if (Math.hypot(nx - prev[0], ny - prev[1]) < 0.8) continue;
-          const p = ev.pointerType === 'pen' ? Math.max(0.1, ev.pressure || 0.5) : Math.max(0.28, Math.min(0.85, 0.78 - Math.hypot(nx - prev[0], ny - prev[1]) * 0.015));
+          if (Math.hypot(nx - prev[0], ny - prev[1]) < 0.7) continue;
+          const p = ev.pointerType === 'pen' ? Math.max(0.14, ev.pressure || 0.55) : Math.max(0.32, Math.min(0.86, 0.80 - Math.hypot(nx - prev[0], ny - prev[1]) * 0.015));
           liveStroke.raw.push([nx, ny, p, ev.tiltX || 0, ev.tiltY || 0, performance.now()]);
           if (Math.hypot(nx - lastRawPointerPos.x, ny - lastRawPointerPos.y) > 9) {
             lastRawPointerPos = { x: nx, y: ny };
@@ -2223,10 +2517,18 @@
         liveStroke.pts = flat;
         renderActive();
       } else if (eraserActive) {
-        const prev = lastErasePt || wpt;
-        eraserTrail.push({ x: wpt.x, y: wpt.y, t: performance.now() });
-        eraseAtSegment(prev, wpt);
-        lastErasePt = wpt;
+        const rawEvents = (typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null) || [];
+        const events = rawEvents.length > 0 ? rawEvents : [e];
+        const er = activeCanvas.getBoundingClientRect();
+        for (const ev of events) {
+          const ew = screenToWorld(ev.clientX - er.left, ev.clientY - er.top);
+          const prev = lastErasePt || ew;
+          if (Math.hypot(ew.x - prev.x, ew.y - prev.y) < 1.2) continue;
+          eraserTrail.push({ x: ew.x, y: ew.y, t: performance.now() });
+          eraseAtSegment(prev, ew);
+          lastErasePt = ew;
+          eraserHoverPos = ew;
+        }
         renderActive();
       } else if (rectSelectStart) {
         rectSelectEnd = wpt;
@@ -2262,7 +2564,7 @@
       }
 
       clearTimeout(shapeHoldTimer);
-      if (liveStroke) {
+      if (liveStroke && (liveStrokePointerId === null || e.pointerId === liveStrokePointerId)) {
         pushUndoSnapshot();
         const pg = activeDoc.pages[liveStrokePageIdx];
         if (pg && liveStroke.pts.length >= PT_STRIDE) {
@@ -2278,6 +2580,7 @@
           });
         }
         liveStroke = null;
+        liveStrokePointerId = null;
         activeDoc.updatedAt = Date.now();
         renderBase();
         renderActive();
@@ -2431,7 +2734,7 @@
       if (eraserFadeRaf) return;
       const tick = () => {
         const now = performance.now();
-        eraserTrail = eraserTrail.filter((p) => p.break || (now - p.t) < 260);
+        eraserTrail = eraserTrail.filter((p) => p.break || (now - p.t) < 280);
         if (eraserTrail.length === 0 && !eraserActive) {
           eraserFadeRaf = null;
           renderActive();
@@ -2447,7 +2750,7 @@
       if (laserRaf) return;
       const tick = () => {
         const now = performance.now();
-        const stayMs = state.toolSettings.laser.stayMs ?? 1000;
+        const stayMs = state.toolSettings.laser.stayMs ?? 800;
         if (!activeLaserStroke && (now - laserLastActivity) >= stayMs + 440) {
           laserStrokes = [];
           laserRaf = null;
@@ -2713,14 +3016,14 @@
     function renderDocThumbnailCanvas(doc, pageIdx, cv) {
       const ctx = cv.getContext('2d');
       if (!ctx || !doc) return;
-      const darkPaper = isDarkPaperActive();
-      const cw = cv.width, ch = cv.height;
-      ctx.clearRect(0, 0, cw, ch);
-      ctx.fillStyle = darkPaper ? '#1d1f26' : '#fdfcf9';
-      ctx.fillRect(0, 0, cw, ch);
-
       const pg = doc.pages[pageIdx] || doc.pages[0];
       if (!pg) return;
+      const isPdfPg = !!pg.pdfPage;
+      const darkPaper = isPdfPg ? false : isDarkPaperActive();
+      const cw = cv.width, ch = cv.height;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = isPdfPg ? '#ffffff' : (darkPaper ? '#1d1f26' : '#fdfcf9');
+      ctx.fillRect(0, 0, cw, ch);
 
       ctx.save();
       if (doc.type === 'board') {
@@ -2737,8 +3040,12 @@
       } else {
         const s = cw / PAGE_W;
         ctx.scale(s, s);
-        drawTemplate(ctx, pg.template, PAGE_W, PAGE_H, darkPaper);
-        drawPageItems(ctx, pg, darkPaper);
+        if (isPdfPg) {
+          drawPdfPageBackground(ctx, doc, pg, PAGE_W, PAGE_H, () => renderDocThumbnailCanvas(doc, pageIdx, cv), true);
+        } else {
+          drawTemplate(ctx, pg.template, PAGE_W, PAGE_H, darkPaper);
+        }
+        drawPageItems(ctx, pg, darkPaper, () => renderDocThumbnailCanvas(doc, pageIdx, cv));
         const ox = pageIdx * (state.pageLayout === 'horizontal' ? (PAGE_W + PAGE_GAP) : 0);
         const oy = pageIdx * (state.pageLayout === 'horizontal' ? 0 : (PAGE_H + PAGE_GAP));
         ctx.save();
@@ -2970,16 +3277,30 @@
 
       const folderSvg = (color) => `
         <svg viewBox="0 0 116 88" class="h-full w-full transition-transform duration-150" style="filter: drop-shadow(0 5px 12px rgba(15,23,42,0.12));" aria-hidden="true">
-          <path d="M6 20C6 13.37 11.37 8 18 8H43C46.4 8 49.6 9.45 51.9 12L56 16.5C57.1 17.7 58.7 18.4 60.4 18.4H98C104.63 18.4 110 23.77 110 30.4V70C110 76.63 104.63 82 98 82H18C11.37 82 6 76.63 6 70V20Z" fill="${hexToRgba(color, 0.85)}"/>
-          <rect x="14" y="27" width="88" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.28"/>
-          <rect x="6" y="31" width="104" height="51" rx="11" fill="${color}"/>
-          <rect x="6" y="31" width="104" height="2" rx="1" fill="#ffffff" fill-opacity="0.32"/>
+          <path d="M6 20C6 13.37 11.37 8 18 8H54C57.6 8 60.8 9.6 63.1 12.3L66.8 16.6C67.9 17.8 69.5 18.4 71.2 18.4H98C104.63 18.4 110 23.77 110 30.4V70C110 76.63 104.63 82 98 82H18C11.37 82 6 76.63 6 70V20Z" fill="${hexToRgba(color, 0.86)}"/>
+          <rect x="14" y="29" width="88" height="8" rx="4" fill="#ffffff" fill-opacity="0.26"/>
+          <rect x="6" y="33" width="104" height="49" rx="11" fill="${color}"/>
+          <rect x="6" y="33" width="104" height="2" rx="1" fill="#ffffff" fill-opacity="0.30"/>
         </svg>`;
+
+      // macOS window-control buttons embedded in the protruding tab (Red close, Yellow color board, Green rename)
+      const macTabControls = (folderId) => `
+        <div class="absolute left-[9.5%] top-[14%] z-10 flex items-center gap-[5px]" onclick="event.stopPropagation()">
+          <button type="button" class="mac-dot" style="background:#ff5f57;" onclick="deleteFolderWithUndo('${folderId}')" title="Delete folder" aria-label="Delete folder">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+          </button>
+          <button type="button" class="mac-dot" style="background:#febc2e;" onclick="openFolderColorPopover('${folderId}', this)" title="Folder color" aria-label="Change folder color">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5a4.5 4.5 0 1 0 0 9 .9.9 0 0 0 .9-.9c0-.5-.4-.8-.4-1.2 0-.5.4-.9.9-.9h1.2a2 2 0 0 0 2-2A4.1 4.1 0 0 0 6 1.5z"/></svg>
+          </button>
+          <button type="button" class="mac-dot" style="background:#28c840;" onclick="promptRenameFolder('${folderId}')" title="Rename folder" aria-label="Rename folder">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h2.1l5.6-5.6-2.1-2.1L2 7.9V10z"/></svg>
+          </button>
+        </div>`;
 
       if (state.libraryViewMode === 'list') {
         const arrow = (key) => (state.librarySort === key ? (state.librarySortDir === 'asc' ? ' ↑' : ' ↓') : '');
         const headerRow = `
-          <div class="grid grid-cols-[minmax(0,1fr)_110px_100px_68px] items-center gap-2 border-b px-4 py-2 text-[11px] font-semibold uppercase tracking-wider" style="border-color: var(--border-alpha); color: var(--text-muted);">
+          <div class="grid grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 border-b px-4 py-2 text-[11px] font-semibold uppercase tracking-wider" style="border-color: var(--border-alpha); color: var(--text-muted);">
             <button type="button" class="flex items-center gap-1 text-left hover:text-[var(--text-primary)]" onclick="toggleSortColumn('title')">Name${arrow('title')}</button>
             <span class="hidden sm:block">Location</span>
             <button type="button" class="flex items-center gap-1 text-left hover:text-[var(--text-primary)]" onclick="toggleSortColumn('updated')">Modified${arrow('updated')}</button>
@@ -2990,15 +3311,17 @@
           const cnt = countFolderDirectItems(f.id);
           const parentObj = f.parentId ? state.folders.find((x) => x.id === f.parentId) : null;
           return `
-            <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" class="card-stagger grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_68px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
+            <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" class="card-stagger group grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
               <div class="flex min-w-0 items-center gap-3">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="color: ${f.color};">${ICONS.folder}</div>
                 <div class="truncate text-[13.5px] font-semibold">${escapeHtml(f.name)}</div>
               </div>
               <div class="hidden truncate text-[12px] sm:block" style="color: var(--text-muted);">${parentObj ? escapeHtml(parentObj.name) : 'All Notes'}</div>
               <div class="font-mono-num text-[12px]" style="color: var(--text-muted);">${cnt} item${cnt === 1 ? '' : 's'}</div>
-              <div class="flex shrink-0 items-center justify-end gap-0.5" onclick="event.stopPropagation()">
-                <button type="button" class="btn-press rounded-lg px-1.5 py-1 text-[12px] hover:bg-[var(--bg-subtle)]" style="color: var(--text-secondary);" onclick="openFolderActions('${f.id}')">•••</button>
+              <div class="flex shrink-0 items-center justify-end gap-1.5" onclick="event.stopPropagation()">
+                <button type="button" class="mac-dot" style="background:#ff5f57;" onclick="deleteFolderWithUndo('${f.id}')" title="Delete folder" aria-label="Delete folder"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+                <button type="button" class="mac-dot" style="background:#febc2e;" onclick="openFolderColorPopover('${f.id}', this)" title="Folder color" aria-label="Change folder color"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5a4.5 4.5 0 1 0 0 9 .9.9 0 0 0 .9-.9c0-.5-.4-.8-.4-1.2 0-.5.4-.9.9-.9h1.2a2 2 0 0 0 2-2A4.1 4.1 0 0 0 6 1.5z"/></svg></button>
+                <button type="button" class="mac-dot" style="background:#28c840;" onclick="promptRenameFolder('${f.id}')" title="Rename folder" aria-label="Rename folder"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h2.1l5.6-5.6-2.1-2.1L2 7.9V10z"/></svg></button>
               </div>
             </div>`;
         };
@@ -3006,22 +3329,26 @@
         const makeDocRow = (d, i) => {
           const fObj = state.folders.find((fl) => fl.id === d.folderId);
           return `
-            <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" class="card-stagger grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_68px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="openDoc('${d.id}')">
+            <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" class="card-stagger grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="openDoc('${d.id}')">
               <div class="flex min-w-0 items-center gap-3">
-                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="background: var(--accent-soft); color: var(--accent);">${d.type === 'board' ? '◫' : '▤'}</div>
-                <div class="truncate text-[13.5px] font-semibold">${escapeHtml(d.title)}</div>
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="background: var(--bg-subtle); color: ${d.type === 'board' ? '#197352' : 'var(--accent)'};">
+                  ${d.type === 'board'
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4" fill="currentColor" stroke="none"/></svg>'
+                    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'}
+                </div>
+                <div class="min-w-0 flex-1 truncate text-[13.5px] font-semibold">${escapeHtml(d.title)}</div>
               </div>
               <div class="hidden truncate text-[12px] sm:block" style="color: var(--text-muted);">${fObj ? escapeHtml(fObj.name) : 'All Notes'}</div>
               <div class="font-mono-num text-[12px]" style="color: var(--text-muted);">${formatRelTime(d.updatedAt)}</div>
-              <div class="flex shrink-0 items-center justify-end gap-0.5" onclick="event.stopPropagation()">
-                <button type="button" class="btn-press rounded-lg p-1 hover:bg-[var(--bg-subtle)]" style="color: ${d.starred ? '#f59e0b' : 'var(--text-muted)'};" onclick="toggleStar('${d.id}')" title="Favorite">★</button>
-                <button type="button" class="btn-press rounded-lg px-1.5 py-1 text-[12px] hover:bg-[var(--bg-subtle)]" style="color: var(--text-secondary);" onclick="openDocActions('${d.id}')">•••</button>
+              <div class="flex shrink-0 items-center justify-end gap-1" onclick="event.stopPropagation()">
+                <button type="button" class="btn-press rounded-md p-1 text-[13px]" style="color: ${d.starred ? '#f59e0b' : 'var(--text-muted)'};" onclick="toggleStar('${d.id}')" title="Favorite">★</button>
+                <button type="button" class="btn-press rounded-md px-1.5 py-0.5 text-[12px] hover:bg-[var(--bg-hover)]" style="color: var(--text-muted);" onclick="openDocActions('${d.id}')" aria-label="Document options">•••</button>
               </div>
             </div>`;
         };
 
         const rowsHtml = state.foldersOnTop
-          ? visibleFolders.map(makeFolderRow).join('') + items.map((d, i) => makeDocRow(d, i + visibleFolders.length)).join('')
+          ? visibleFolders.map((f, i) => makeFolderRow(f, i)).join('') + items.map((d, i) => makeDocRow(d, i + visibleFolders.length)).join('')
           : [...visibleFolders.map((f) => ({ kind: 'folder', key: f.name, data: f })), ...items.map((d) => ({ kind: 'doc', key: d.title, data: d }))]
               .sort((a, b) => a.key.localeCompare(b.key) * dirMult)
               .map((e, i) => (e.kind === 'folder' ? makeFolderRow(e.data, i) : makeDocRow(e.data, i))).join('');
@@ -3030,14 +3357,14 @@
         return;
       }
 
-      // BORDERLESS FOLDERS (strictly 4 per row)
+      // BORDERLESS FOLDERS (strictly 4 per row, macOS traffic-light tab controls)
       const makeFolderCard = (f, i) => {
         const cnt = countFolderDirectItems(f.id);
         return `
-          <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setLibraryFilter('folder:${f.id}');}" class="lib-item-btn card-stagger group relative flex cursor-pointer flex-col items-center px-1 py-1.5" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
+          <div role="button" tabindex="0" draggable="true" data-folder-card="${f.id}" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setLibraryFilter('folder:${f.id}');}" class="lib-item-btn card-stagger group relative flex cursor-pointer flex-col items-center px-0.5 py-1.5" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
             <div class="lib-thumb-focus relative aspect-[116/88] w-full max-w-[144px] rounded-[12px]">
               ${folderSvg(f.color)}
-              <button type="button" class="btn-press absolute right-1 top-3 flex h-6 w-6 items-center justify-center rounded-full opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100" style="background: rgba(255,255,255,0.85); color: #334155;" onclick="event.stopPropagation(); openFolderActions('${f.id}')" title="Folder options" aria-label="Folder options">•••</button>
+              ${macTabControls(f.id)}
             </div>
             <div class="mt-1.5 w-full max-w-[148px] text-center">
               <h2 class="truncate text-[12.5px] font-semibold leading-snug">${escapeHtml(f.name)}</h2>
@@ -3067,7 +3394,7 @@
           <div class="space-y-6">
             <section>
               <div class="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Folders</div>
-              <div class="grid grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-4">${visibleFolders.map(makeFolderCard).join('')}</div>
+              <div class="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-4">${visibleFolders.map(makeFolderCard).join('')}</div>
             </section>
             ${items.length ? `
               <section>
@@ -3088,6 +3415,68 @@
     }
 
     // Drag-and-drop sorting into folders (Notes, Boards, Folders & OS Files)
+    function updateRemoveDropzone(show) {
+      const zone = document.getElementById('folder-remove-dropzone');
+      const lbl = document.getElementById('folder-remove-dropzone-label');
+      if (!zone) return;
+      const curFolderId = state.libraryFilter.startsWith('folder:') ? state.libraryFilter.slice(7) : null;
+      if (!show || !curFolderId) {
+        zone.dataset.visible = 'false';
+        zone.dataset.over = 'false';
+        return;
+      }
+      const curFolder = state.folders.find((f) => f.id === curFolderId);
+      const parentObj = curFolder?.parentId ? state.folders.find((f) => f.id === curFolder.parentId) : null;
+      if (lbl) {
+        lbl.textContent = parentObj
+          ? `Drop here to move out to "${parentObj.name}"`
+          : `Drop here to remove from "${curFolder?.name || 'folder'}"`;
+      }
+      zone.dataset.visible = 'true';
+    }
+
+    function onRemoveZoneDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.dataset.over = 'true';
+    }
+    function onRemoveZoneDragLeave(e) {
+      if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.dataset.over = 'false';
+    }
+    function onRemoveZoneDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.dataset.over = 'false';
+      const curFolderId = state.libraryFilter.startsWith('folder:') ? state.libraryFilter.slice(7) : null;
+      const curFolder = curFolderId ? state.folders.find((f) => f.id === curFolderId) : null;
+      const targetParentId = curFolder?.parentId || null;
+      const targetName = targetParentId ? (state.folders.find((f) => f.id === targetParentId)?.name || 'parent folder') : 'All Notes';
+
+      const movingFolderId = e.dataTransfer.getData('application/x-folio-folder') || draggedFolderId;
+      if (movingFolderId) {
+        const f = state.folders.find((x) => x.id === movingFolderId);
+        if (f && (f.parentId || null) !== targetParentId) {
+          f.parentId = targetParentId;
+          scheduleSave();
+          renderLibrary();
+          showToast(`Moved "${f.name}" → ${targetName}`);
+        }
+        onDocDragEnd();
+        return;
+      }
+      const docId = e.dataTransfer.getData('application/x-folio-doc') || draggedDocId;
+      const doc = state.docs.find((d) => d.id === docId);
+      if (doc && (doc.folderId || null) !== targetParentId) {
+        doc.folderId = targetParentId;
+        doc.updatedAt = Date.now();
+        scheduleSave();
+        renderLibrary();
+        showToast(`Removed "${doc.title}" → ${targetName}`);
+      }
+      onDocDragEnd();
+    }
+
     function onDocDragStart(e, docId) {
       e.stopPropagation();
       draggedDocId = docId;
@@ -3095,6 +3484,7 @@
       e.dataTransfer.setData('application/x-folio-doc', docId);
       e.dataTransfer.effectAllowed = 'move';
       e.currentTarget.classList.add('lib-dragging');
+      updateRemoveDropzone(true);
     }
     function onFolderDragStart(e, folderId) {
       e.stopPropagation();
@@ -3103,10 +3493,12 @@
       e.dataTransfer.setData('application/x-folio-folder', folderId);
       e.dataTransfer.effectAllowed = 'move';
       e.currentTarget.classList.add('lib-dragging');
+      updateRemoveDropzone(true);
     }
     function onDocDragEnd() {
       draggedDocId = null;
       draggedFolderId = null;
+      updateRemoveDropzone(false);
       document.querySelectorAll('.lib-dragging').forEach((el) => el.classList.remove('lib-dragging'));
       document.querySelectorAll('.folder-drop-active').forEach((el) => el.classList.remove('folder-drop-active'));
     }
@@ -3255,40 +3647,98 @@
       openModal(`
         <h3 class="mb-3 text-[15px] font-semibold">New Folder</h3>
         <input id="modal-folder-name" type="text" placeholder="Folder name..." class="mb-3 h-10 w-full rounded-[10px] border px-3 text-[13.5px] outline-none" style="background: var(--bg-subtle); border-color: var(--border-alpha); color: var(--text-primary);" onkeydown="if(event.key==='Enter') closeModal(true)" />
-        <div class="mb-3.5 flex items-center gap-2">
+        <div class="mb-3.5 flex flex-wrap items-center gap-2">
           ${FOLDER_COLORS.map((c, i) => `<button type="button" class="h-6 w-6 rounded-full transition-transform hover:scale-110" style="background:${c}; box-shadow:${i === 0 ? '0 0 0 2px var(--bg-elevated-solid), 0 0 0 3.5px var(--accent)' : 'none'};" onclick="setModalFolderColor('${c}', this)"></button>`).join('')}
+          <label class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-[11px] font-semibold" style="border-color: var(--border-strong); color: var(--text-secondary);" title="Custom color">+<input type="color" value="${state.modalFolderColor}" class="sr-only" oninput="setModalFolderColor(this.value, this.parentElement)" /></label>
         </div>
         <button type="button" class="btn-press w-full rounded-[10px] py-2 text-[13px] font-semibold" style="background: var(--accent); color: #fff;" onclick="closeModal(true)">Create Folder</button>
       `, () => {
-        const val = (document.getElementById('modal-folder-name')?.value || '').trim();
-        if (!val) return;
-        state.folders.push({ id: uid('fld'), name: val, color: state.modalFolderColor, parentId: curParentId });
+        const name = (document.getElementById('modal-folder-name')?.value || '').trim();
+        if (!name) return;
+        state.folders.push({ id: uid('fld'), name, color: state.modalFolderColor || FOLDER_COLORS[0], parentId: curParentId || null });
         scheduleSave();
         renderLibrary();
-        showToast(`Created folder "${val}"`);
+        showToast(`Created folder "${name}"`);
       });
     }
 
-    function openFolderActions(folderId) {
+    // Persistent Folder Color Popover (yellow macOS tab button; does NOT close after choosing a color)
+    function openFolderColorPopover(folderId, triggerEl) {
+      const pop = document.getElementById('folder-color-popover');
+      if (!pop) return;
+      if (activeColorFolderId === folderId && pop.dataset.open === 'true') {
+        closeAllPopovers();
+        return;
+      }
+      closeAllPopovers();
+      activeColorFolderId = folderId;
+      renderFolderColorPopoverContent();
+
+      const r = triggerEl.getBoundingClientRect();
+      const pw = 228;
+      const ph = pop.offsetHeight || 138;
+      let left = r.left - 8;
+      let top = r.bottom + 10;
+      if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
+      left = Math.max(12, left);
+      if (top + ph > window.innerHeight - 16) top = Math.max(12, r.top - ph - 10);
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.dataset.open = 'true';
+    }
+
+    function renderFolderColorPopoverContent() {
+      const pop = document.getElementById('folder-color-popover');
+      const f = state.folders.find((x) => x.id === activeColorFolderId);
+      if (!pop || !f) return;
+      pop.innerHTML = `
+        <div class="mb-2 flex items-center justify-between">
+          <span class="truncate text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">${escapeHtml(f.name)}</span>
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${f.color};"></span>
+        </div>
+        <div class="grid grid-cols-6 gap-2">
+          ${FOLDER_COLORS.map((c) => `
+            <button type="button" class="btn-press h-7 w-7 rounded-full" style="background:${c}; box-shadow:${c.toLowerCase() === f.color.toLowerCase() ? '0 0 0 2px var(--bg-elevated-solid), 0 0 0 3.5px var(--accent)' : 'inset 0 0 0 1px rgba(0,0,0,0.12)'};" onclick="applyFolderColorLive('${f.id}', '${c}')" aria-label="Color ${c}"></button>`).join('')}
+          <label class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border text-[12px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-strong); color: var(--text-secondary);" title="Custom color">
+            +<input type="color" value="${f.color}" class="sr-only" oninput="applyFolderColorLive('${f.id}', this.value)" />
+          </label>
+        </div>`;
+    }
+
+    function applyFolderColorLive(folderId, hex) {
       const f = state.folders.find((x) => x.id === folderId);
       if (!f) return;
-      const targets = buildFlatFolderList(null, 0, f.id).map(({ folder, depth }) =>
-        `<button type="button" class="flex w-full items-center justify-between rounded-[9px] py-1.5 pr-2.5 text-left text-[12.5px] hover:bg-[var(--bg-hover)]" style="padding-left: ${10 + Math.min(depth, 4) * 14}px;" onclick="moveFolderToParent('${f.id}', '${folder.id}')"><span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full" style="background:${folder.color};"></span>${escapeHtml(folder.name)}</span>${f.parentId === folder.id ? '<span>✓</span>' : ''}</button>`
-      ).join('');
-      openModal(`
-        <h3 class="mb-3 truncate text-[15px] font-semibold">${escapeHtml(f.name)}</h3>
-        <div class="space-y-1 text-[13px]">
-          <button type="button" class="flex w-full items-center rounded-[9px] px-2.5 py-2 hover:bg-[var(--bg-hover)]" onclick="closeModal(false); promptRenameFolder('${f.id}')">Rename Folder</button>
-          <div class="my-1.5 h-px" style="background: var(--border-alpha);"></div>
-          <div class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Move Folder Into</div>
-          <div class="thin-scroll max-h-36 overflow-y-auto">
-            <button type="button" class="flex w-full items-center justify-between rounded-[9px] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[var(--bg-hover)]" onclick="moveFolderToParent('${f.id}', null)"><span>All Notes (root)</span>${!f.parentId ? '<span>✓</span>' : ''}</button>
-            ${targets}
-          </div>
-          <div class="my-1.5 h-px" style="background: var(--border-alpha);"></div>
-          <button type="button" class="flex w-full items-center rounded-[9px] px-2.5 py-2 font-semibold hover:bg-[var(--danger-soft)]" style="color: var(--danger);" onclick="deleteFolder('${f.id}'); closeModal(false);">Delete Folder</button>
-        </div>
-      `);
+      f.color = hex;
+      scheduleSave();
+      renderLibrary();
+      // Keep the color popover OPEN for easy re-choosing until the user presses margins
+      renderFolderColorPopoverContent();
+    }
+
+    function deleteFolderWithUndo(folderId) {
+      const f = state.folders.find((x) => x.id === folderId);
+      if (!f) return;
+      const liftTo = f.parentId || null;
+      const movedDocIds = state.docs.filter((d) => d.folderId === folderId).map((d) => d.id);
+      const movedSubIds = state.folders.filter((sub) => sub.parentId === folderId).map((sub) => sub.id);
+      const backup = { ...f, movedDocIds, movedSubIds, prevFilter: state.libraryFilter };
+
+      state.docs.forEach((d) => { if (d.folderId === folderId) d.folderId = liftTo; });
+      state.folders.forEach((sub) => { if (sub.parentId === folderId) sub.parentId = liftTo; });
+      state.folders = state.folders.filter((x) => x.id !== folderId);
+      if (state.libraryFilter === `folder:${folderId}`) state.libraryFilter = liftTo ? `folder:${liftTo}` : 'all';
+      closeAllPopovers();
+      scheduleSave();
+      renderLibrary();
+
+      showToast(`Deleted "${f.name}"`, 'Undo', () => {
+        state.folders.push({ id: backup.id, name: backup.name, color: backup.color, parentId: backup.parentId });
+        state.docs.forEach((d) => { if (backup.movedDocIds.includes(d.id)) d.folderId = backup.id; });
+        state.folders.forEach((sub) => { if (backup.movedSubIds.includes(sub.id)) sub.parentId = backup.id; });
+        state.libraryFilter = backup.prevFilter;
+        scheduleSave();
+        renderLibrary();
+      });
     }
 
     function promptRenameFolder(folderId) {
@@ -3393,12 +3843,25 @@
 
     function deleteDocForever(docId) {
       state.docs = state.docs.filter((x) => x.id !== docId);
+      dbDelete(`pdf_bin_${docId}`);
+      pdfDocCache.delete(docId);
+      for (const k of Array.from(pdfPageRenderCache.keys())) {
+        if (k.startsWith(`${docId}_`)) pdfPageRenderCache.delete(k);
+      }
       scheduleSave();
       renderLibrary();
       showToast('Deleted permanently');
     }
 
     function emptyTrash() {
+      const removedIds = state.docs.filter((d) => d.trashed).map((d) => d.id);
+      removedIds.forEach((id) => {
+        dbDelete(`pdf_bin_${id}`);
+        pdfDocCache.delete(id);
+        for (const k of Array.from(pdfPageRenderCache.keys())) {
+          if (k.startsWith(`${id}_`)) pdfPageRenderCache.delete(k);
+        }
+      });
       state.docs = state.docs.filter((d) => !d.trashed);
       scheduleSave();
       renderLibrary();
@@ -3425,6 +3888,7 @@
       ev.classList.remove('hidden');
       ev.classList.add('flex');
       document.getElementById('editor-title-input').value = doc.title;
+      syncTitleMirror();
 
       updateHandModeBtn();
       updateUndoButtons();
@@ -3449,8 +3913,9 @@
 
     function renameActiveDoc(newTitle) {
       if (!activeDoc) return;
-      const val = (newTitle || '').trim();
-      if (!val) { document.getElementById('editor-title-input').value = activeDoc.title; return; }
+      const val = String(newTitle || '').trim() || 'Untitled';
+      document.getElementById('editor-title-input').value = val;
+      syncTitleMirror();
       activeDoc.title = val;
       activeDoc.updatedAt = Date.now();
       renderTabs();
@@ -3604,10 +4069,10 @@
       if (showLeft) {
         leftBar.innerHTML = activeDoc.pages.map((_, i) => `
           <button type="button" data-left-pg="${i}" data-active="${i === state.activePageIndex}" onclick="goToPage(${i})" class="page-preview-card" aria-label="Jump to page ${i + 1}">
-            <canvas data-left-thumb="${i}" width="150" height="194" class="block w-full rounded-[6px]" style="aspect-ratio: 3 / 4; box-shadow: 0 2px 6px rgba(15,23,42,0.12); background: ${isDarkPaperActive() ? '#1d1f26' : '#fdfcf9'};"></canvas>
-            <span class="font-mono-num text-[10px] font-semibold" style="color: ${i === state.activePageIndex ? 'var(--accent)' : 'var(--text-secondary)'};">${String(i + 1).padStart(2, '0')}</span>
+            <canvas data-left-thumb="${i}" width="210" height="274" class="block w-full rounded-[6px]" style="aspect-ratio: 3 / 4; box-shadow: 0 2px 6px rgba(15,23,42,0.12); background: ${activeDoc.pages[i]?.pdfPage ? '#ffffff' : (isDarkPaperActive() ? '#1d1f26' : '#fdfcf9')};"></canvas>
+            <span class="font-mono-num text-[10.5px] font-semibold" style="color: ${i === state.activePageIndex ? 'var(--accent)' : 'var(--text-secondary)'};">${String(i + 1).padStart(2, '0')}</span>
           </button>`).join('')
-          + `<button type="button" onclick="addPageAfterCurrent()" class="btn-press mt-0.5 flex w-full flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed py-3 text-[10.5px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-strong); color: var(--text-secondary);" title="Add page">
+          + `<button type="button" onclick="addPageAfterCurrent()" class="btn-press mt-0.5 flex w-full flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed py-3 text-[11px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-strong); color: var(--text-secondary);" title="Add page">
                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                <span>Add Page</span>
              </button>`;
@@ -3697,6 +4162,13 @@
       const opening = dr.classList.contains('hidden');
       closeAllPopovers();
       if (!opening) return;
+      // Dynamically anchor right below tab strip so iPad safe areas never clip it
+      const tabStrip = document.getElementById('document-tab-strip');
+      if (tabStrip) {
+        const bottom = tabStrip.getBoundingClientRect().bottom;
+        dr.style.top = `${Math.round(bottom + 10)}px`;
+        dr.style.right = `max(0.75rem, env(safe-area-inset-right))`;
+      }
       dr.classList.remove('hidden');
       dr.classList.add('flex');
       renderPagesDrawer();
@@ -3721,10 +4193,7 @@
           <div class="grid grid-cols-5 gap-1">
             ${activeDoc.pages.map((_, i) => `<button type="button" class="font-mono-num rounded-[8px] py-1.5 text-[12px] font-semibold hover:bg-[var(--bg-hover)]" style="${i === state.activePageIndex ? 'background: var(--accent); color: #fff;' : 'background: var(--bg-subtle); color: var(--text-secondary);'}" onclick="goToPage(${i}); renderPagesDrawer();">${i + 1}</button>`).join('')}
           </div>
-          <div class="mt-1 flex gap-1.5">
-            <button type="button" class="btn-press flex-1 rounded-[10px] py-2 text-[12px] font-semibold" style="background: var(--accent); color: #fff;" onclick="addPageAfterCurrent()">+ Add Page</button>
-            <button type="button" class="btn-press rounded-[10px] border px-3 py-2 text-[12px] font-semibold hover:bg-[var(--danger-soft)]" style="border-color: var(--border-alpha); color: var(--danger);" onclick="deleteCurrentPage()">Delete</button>
-          </div>` : ''}`;
+          ${activeDoc.pages.length > 1 ? `<button type="button" class="btn-press mt-1 w-full rounded-[10px] border px-3 py-2 text-[12px] font-semibold hover:bg-[var(--danger-soft)]" style="border-color: var(--border-alpha); color: var(--danger);" onclick="deleteCurrentPage()">Delete Current Page</button>` : ''}` : ''}`;
     }
 
     /* =========================================================================
@@ -3733,11 +4202,19 @@
     function positionPageLayoutPillForDock() {
       const pill = document.getElementById('page-layout-pill');
       const leftBar = document.getElementById('left-page-bar');
-      if (pill) pill.style.right = state.toolbarDock === 'right' ? '74px' : '12px';
+      if (pill) {
+        pill.style.right = state.toolbarDock === 'right'
+          ? 'calc(74px + env(safe-area-inset-right))'
+          : 'max(0.75rem, env(safe-area-inset-right))';
+      }
       if (leftBar) {
-        leftBar.style.left = state.toolbarDock === 'left' ? '74px' : '12px';
+        leftBar.style.left = state.toolbarDock === 'left'
+          ? 'calc(74px + env(safe-area-inset-left))'
+          : 'max(0.75rem, env(safe-area-inset-left))';
         leftBar.style.top = state.toolbarDock === 'top' ? '68px' : '12px';
-        leftBar.style.bottom = state.toolbarDock === 'bottom' ? '72px' : '12px';
+        leftBar.style.bottom = state.toolbarDock === 'bottom'
+          ? 'calc(74px + env(safe-area-inset-bottom))'
+          : 'max(0.75rem, env(safe-area-inset-bottom))';
       }
     }
 
@@ -3761,8 +4238,8 @@
       const isVertical = state.toolbarDock === 'left' || state.toolbarDock === 'right';
       anchor.className = 'pointer-events-none absolute inset-0 z-20 flex p-3 ' + (
         state.toolbarDock === 'bottom' ? 'items-end justify-center pb-safe'
-        : state.toolbarDock === 'left' ? 'items-center justify-start'
-        : state.toolbarDock === 'right' ? 'items-center justify-end'
+        : state.toolbarDock === 'left' ? 'items-center justify-start pl-safe'
+        : state.toolbarDock === 'right' ? 'items-center justify-end pr-safe'
         : 'items-start justify-center'
       );
       bar.className = `toolbar-shell glass-bar pointer-events-auto relative flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1`;
@@ -3770,12 +4247,14 @@
       const buttonsHtml = TOOL_DEFS.map((t) => `
         <button type="button" data-tool-btn="${t.id}" data-active="${state.activeTool === t.id}" class="tool-btn" onclick="onToolButtonClick('${t.id}', this)" title="${t.label}" aria-label="${t.label}">${ICONS[t.id]}</button>`).join('');
 
-      const presetDots = state.presets.map((p, idx) => {
-        const isHL = p.tool === 'highlighter';
-        const isSelected = state.activeTool === p.tool && state.toolSettings[p.tool]?.color?.toLowerCase() === p.color.toLowerCase();
+      // Active color dot reflects whichever color-capable tool is selected (never locks colors to a specific pen!)
+      const activeColorOwner = ['pen', 'highlighter', 'laser'].includes(state.activeTool) ? state.activeTool : 'pen';
+      const activeColorVal = (state.toolSettings[activeColorOwner]?.color || '').toLowerCase();
+      const colorDots = state.paletteColors.map((hex, idx) => {
+        const isSelected = ['pen', 'highlighter', 'laser'].includes(state.activeTool) && activeColorVal === hex.toLowerCase();
         return `
-          <button type="button" class="btn-press relative z-[2] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105" style="border-color: ${isSelected ? 'var(--accent)' : 'var(--border-alpha)'}; background: var(--bg-surface); box-shadow: ${isSelected ? '0 0 0 1.5px var(--accent-soft)' : 'none'};" onclick="applyPreset(${idx})" title="${isHL ? 'Highlighter' : 'Pen'} preset">
-            <span class="${isHL ? 'h-3 w-3 rounded-[4px]' : 'h-3.5 w-3.5 rounded-full'}" style="background: ${adaptInkColor(p.color, isDarkPaperActive(), isHL)}; opacity: ${isHL ? 0.82 : 1}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);"></span>
+          <button type="button" class="btn-press relative z-[2] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105" style="border-color: ${isSelected ? 'var(--accent)' : 'var(--border-alpha)'}; background: var(--bg-surface); box-shadow: ${isSelected ? '0 0 0 1.5px var(--accent-soft)' : 'none'};" onclick="applyUniversalColor(${idx})" title="Apply color ${hex}">
+            <span class="h-3.5 w-3.5 rounded-full" style="background: ${adaptInkColor(hex, isDarkPaperActive(), state.activeTool === 'highlighter')}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);"></span>
           </button>`;
       }).join('');
 
@@ -3793,7 +4272,7 @@
           </svg>
         </button>`;
 
-      bar.innerHTML = `<div id="active-tool-pill"></div>${buttonsHtml}${divider}<div class="flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1">${presetDots}</div>${addPageBtn}${divider}${dragHandle}`;
+      bar.innerHTML = `<div id="active-tool-pill"></div>${buttonsHtml}${divider}<div class="flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1">${colorDots}</div>${addPageBtn}${divider}${dragHandle}`;
 
       if (!toolbarRO && window.ResizeObserver) {
         toolbarRO = new ResizeObserver(() => positionActiveToolPill());
@@ -3803,26 +4282,40 @@
       requestAnimationFrame(() => requestAnimationFrame(positionActiveToolPill));
     }
 
-    function applyPreset(idx) {
-      const p = state.presets[idx];
-      if (!p) return;
-      state.activeTool = p.tool;
-      state.toolSettings[p.tool].color = p.color;
-      if (p.size) state.toolSettings[p.tool].size = p.size;
-      if (p.style && p.tool === 'pen') state.toolSettings.pen.style = p.style;
+    // Universal color dot handler: applies color to active tool (or selected strokes) without locking tool/style/size
+    function applyUniversalColor(idx) {
+      const hex = state.paletteColors[idx];
+      if (!hex) return;
+      if ((state.activeTool === 'rectSelect' || state.activeTool === 'lasso') && state.selectedIds.size > 0) {
+        recolorSelected(hex);
+        return;
+      }
+      if (['pen', 'highlighter', 'laser'].includes(state.activeTool)) {
+        state.toolSettings[state.activeTool].color = hex;
+      } else {
+        state.activeTool = 'pen';
+        state.toolSettings.pen.color = hex;
+      }
       closeAllPopovers();
       renderToolbar();
+      renderActive();
     }
 
-    function pinCurrentToolPreset() {
+    function pinCurrentColorToPalette() {
       const toolId = state.activeTool;
-      if (toolId !== 'pen' && toolId !== 'highlighter') return;
-      const cfg = state.toolSettings[toolId];
-      if (state.presets.length >= 8) state.presets.pop();
-      state.presets.unshift({ tool: toolId, color: cfg.color, size: cfg.size, style: cfg.style });
+      if (!['pen', 'highlighter', 'laser'].includes(toolId)) return;
+      const hex = (state.toolSettings[toolId].color || '').toLowerCase();
+      if (!hex) return;
+      const existingIdx = state.paletteColors.findIndex((c) => c.toLowerCase() === hex);
+      if (existingIdx !== -1) {
+        state.paletteColors.splice(existingIdx, 1);
+      } else if (state.paletteColors.length >= 7) {
+        state.paletteColors.pop();
+      }
+      state.paletteColors.unshift(hex);
       savePrefs();
       renderToolbar();
-      showToast('Pinned to quick presets');
+      showToast('Added color to toolbar');
     }
 
     function onToolButtonClick(toolId, el) {
@@ -3883,12 +4376,12 @@
           ${renderSwatches(PEN_SWATCHES, cfg.color, 'pen')}
           ${renderSlider('Thickness', cfg.size, 1, 14, 0.2, 'px', 'pen', 'size')}
           ${renderSlider('Stabilizer', Math.round((cfg.stabilizer || 0) * 100), 0, 100, 5, '%', 'pen', 'stabilizer', 0.01)}
-          <button type="button" class="btn-press mt-1 w-full rounded-[9px] py-1.5 text-[11.5px] font-semibold" style="background: var(--accent-soft); color: var(--accent);" onclick="pinCurrentToolPreset()">Pin to Toolbar</button>`;
+          <button type="button" class="btn-press mt-1 w-full rounded-[9px] py-1.5 text-[11.5px] font-semibold" style="background: var(--accent-soft); color: var(--accent);" onclick="pinCurrentColorToPalette()">Add Color to Toolbar</button>`;
       } else if (toolId === 'highlighter') {
         html = `
-          ${renderSwatches(HL_SWATCHES, cfg.color, 'highlighter')}
+          ${renderSwatches([...HL_SWATCHES, ...PEN_SWATCHES.slice(0, 4)], cfg.color, 'highlighter')}
           ${renderSlider('Width', cfg.size, 8, 36, 1, 'px', 'highlighter', 'size')}
-          <button type="button" class="btn-press mt-1 w-full rounded-[9px] py-1.5 text-[11.5px] font-semibold" style="background: var(--accent-soft); color: var(--accent);" onclick="pinCurrentToolPreset()">Pin to Toolbar</button>`;
+          <button type="button" class="btn-press mt-1 w-full rounded-[9px] py-1.5 text-[11.5px] font-semibold" style="background: var(--accent-soft); color: var(--accent);" onclick="pinCurrentColorToPalette()">Add Color to Toolbar</button>`;
       } else if (toolId === 'eraser') {
         html = `
           <div class="mb-2.5 grid grid-cols-2 gap-1 rounded-[10px] p-1" style="background: var(--bg-subtle);">
@@ -3908,23 +4401,24 @@
           </div>`;
       } else if (toolId === 'laser') {
         html = `
-          ${renderSwatches(LASER_SWATCHES, cfg.color, 'laser')}
+          ${renderSwatches([...LASER_SWATCHES, ...PEN_SWATCHES.slice(0, 4)], cfg.color, 'laser')}
           ${renderSlider('Stroke Width', cfg.size, 4, 16, 0.5, 'px', 'laser', 'size')}
-          ${renderSlider('Stay Time', Math.round((cfg.stayMs || 1000) / 100) / 10, 0.2, 3.2, 0.1, 's', 'laser', 'stayMs', 1000)}`;
+          ${renderSlider('Stay Time', Math.round((cfg.stayMs ?? 800) / 100) / 10, 0.2, 3.0, 0.1, 's', 'laser', 'stayMs', 1000)}`;
       }
       content.innerHTML = html;
 
-      // Origin-aware smart placement near trigger button
+      // Measure actual popover size for crisp origin-aware positioning on iPad & desktop
       const tr = triggerEl.getBoundingClientRect();
-      const pw = 258;
+      const pw = pop.offsetWidth || 258;
+      const ph = pop.offsetHeight || 220;
       let left = tr.left + tr.width / 2 - pw / 2;
       let top = tr.bottom + 10;
       let origin = 'top center';
-      if (state.toolbarDock === 'bottom') { top = tr.top - 220; origin = 'bottom center'; }
+      if (state.toolbarDock === 'bottom') { top = tr.top - ph - 10; origin = 'bottom center'; }
       else if (state.toolbarDock === 'left') { left = tr.right + 12; top = tr.top; origin = 'left top'; }
       else if (state.toolbarDock === 'right') { left = tr.left - pw - 12; top = tr.top; origin = 'right top'; }
       left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
-      top = Math.max(60, Math.min(window.innerHeight - 230, top));
+      top = Math.max(60, Math.min(window.innerHeight - ph - 16, top));
       pop.style.left = `${Math.round(left)}px`;
       pop.style.top = `${Math.round(top)}px`;
       pop.style.transformOrigin = origin;
@@ -4072,9 +4566,10 @@
       const pd = document.getElementById('pages-drawer');
       if (pd) { pd.classList.add('hidden'); pd.classList.remove('flex'); }
       currentToolPopoverId = null;
+      activeColorFolderId = null;
     }
 
-    // File imports (PDF via lazy PDF.js, PNG/JPG/WebP/SVG images)
+    // File imports (PDF via live multi-tier PDF.js binary storage, PNG/JPG/WebP/SVG images)
     function handleFileInputChange(e) {
       const file = e.target.files?.[0];
       e.target.value = '';
@@ -4101,32 +4596,59 @@
       try {
         const baseName = file.name.replace(/\.[^.]+$/, '') || 'Imported File';
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          showToast('Rendering PDF pages...');
+          showToast('Loading high-res PDF...');
           const pdfjs = await ensurePdfJs();
           const buf = await file.arrayBuffer();
+          // Copy buffer before passing to pdfjs worker (which may detach transferred buffer)
+          const storeBuf = buf.slice(0);
           const pdf = await pdfjs.getDocument({ data: buf }).promise;
+          const docId = uid('doc');
+          const storageKey = `pdf_bin_${docId}`;
+          await dbSet(storageKey, storeBuf);
+          pdfDocCache.set(docId, pdf);
+
           const pages = [];
-          const maxPages = Math.min(pdf.numPages, 24);
+          const maxPages = Math.min(pdf.numPages, 120);
           for (let p = 1; p <= maxPages; p++) {
-            const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 1.4 });
-            const c = document.createElement('canvas');
-            c.width = vp.width; c.height = vp.height;
-            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-            const scaleFit = Math.min(PAGE_W / vp.width, PAGE_H / vp.height);
-            const iw = vp.width * scaleFit, ih = vp.height * scaleFit;
+            let pdfThumb = null;
+            if (p === 1) {
+              // Lightweight crisp PNG preview for page 1 thumbnail only (full resolution renders live via PDF.js!)
+              const firstPg = await pdf.getPage(1);
+              const baseVp = firstPg.getViewport({ scale: 1 });
+              const thumbScale = Math.min(1.5, 560 / Math.max(baseVp.width, 1));
+              const tvp = firstPg.getViewport({ scale: thumbScale });
+              const tc = document.createElement('canvas');
+              tc.width = Math.round(tvp.width);
+              tc.height = Math.round(tvp.height);
+              const tctx = tc.getContext('2d', { alpha: false });
+              tctx.fillStyle = '#ffffff';
+              tctx.fillRect(0, 0, tc.width, tc.height);
+              await firstPg.render({ canvasContext: tctx, viewport: tvp }).promise;
+              pdfThumb = tc.toDataURL('image/png');
+            }
             pages.push({
               id: uid('pg'),
               template: 'blank',
+              pdfPage: p,
+              pdfThumb,
               strokes: [],
-              items: [{ id: uid('img'), type: 'image', src: c.toDataURL('image/jpeg', 0.85), x: (PAGE_W - iw) / 2, y: (PAGE_H - ih) / 2, w: iw, h: ih }],
+              items: [],
             });
           }
-          const doc = hydrateDoc({ id: uid('doc'), title: baseName, type: 'paged', hasPdf: true, folderId, updatedAt: Date.now(), pages });
+          const doc = hydrateDoc({
+            id: docId,
+            title: baseName,
+            type: 'paged',
+            hasPdf: true,
+            pdfStorageKey: storageKey,
+            folderId,
+            updatedAt: Date.now(),
+            pages,
+          });
           state.docs.unshift(doc);
           scheduleSave();
           openDoc(doc.id);
-          promptRenameDoc(doc.id);
+          showToast(`Imported "${baseName}" (${maxPages} pg)`);
         } else if (file.type.startsWith('image/')) {
           const dataUrl = await new Promise((res, rej) => {
             const r = new FileReader();
@@ -4153,7 +4675,7 @@
           state.docs.unshift(doc);
           scheduleSave();
           openDoc(doc.id);
-          promptRenameDoc(doc.id);
+          showToast(`Imported "${baseName}"`);
         } else {
           showToast('Unsupported file type');
         }
@@ -4172,41 +4694,68 @@
       a.download = `folio-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Backup downloaded');
+      showToast('Backup JSON exported');
     }
 
-    function handleBackupImportChange(e) {
+    async function handleBackupImportChange(e) {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(String(r.result));
-          if (Array.isArray(data.docs)) {
-            state.docs = data.docs.map(hydrateDoc);
-            state.folders = Array.isArray(data.folders) ? data.folders.map((f) => ({ ...f, parentId: f.parentId || null })) : [];
-            scheduleSave();
-            renderLibrary();
-            showToast('Backup restored');
-          }
-        } catch {
-          showToast('Invalid backup JSON');
-        }
-      };
-      r.readAsText(file);
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.docs)) throw new Error('Invalid backup format');
+        state.folders = Array.isArray(data.folders) ? data.folders.map((f) => ({ ...f, parentId: f.parentId || null })) : [];
+        state.docs = data.docs.map(hydrateDoc);
+        state.openTabIds = [];
+        state.splitDocId = null;
+        scheduleSave();
+        if (state.view === 'editor') closeEditorToLibrary();
+        else renderLibrary();
+        showToast(`Restored ${state.docs.length} items`);
+      } catch (err) {
+        console.error(err);
+        showToast('Invalid backup JSON file');
+      }
     }
 
-    function exportActivePng() {
+    async function exportActivePng() {
       if (!activeDoc) return;
+      const pg = activeDoc.pages[state.activePageIndex];
       const c = document.createElement('canvas');
-      c.width = PAGE_W * 2; c.height = PAGE_H * 2;
-      renderDocThumbnailCanvas(activeDoc, state.activePageIndex, c);
+      c.width = PAGE_W * 2.5; c.height = PAGE_H * 2.5;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = pg?.pdfPage ? '#ffffff' : (isDarkPaperActive() ? '#1d1f26' : '#fdfcf9');
+      ctx.fillRect(0, 0, c.width, c.height);
+      if (pg?.pdfPage) {
+        const pdf = await getLoadedPdfDoc(activeDoc);
+        if (pdf) {
+          const pdfPg = await pdf.getPage(pg.pdfPage);
+          const rawVp = pdfPg.getViewport({ scale: 1 });
+          const fit = Math.min(c.width / rawVp.width, c.height / rawVp.height);
+          const vp = pdfPg.getViewport({ scale: fit });
+          const pc = document.createElement('canvas');
+          pc.width = Math.round(vp.width); pc.height = Math.round(vp.height);
+          await pdfPg.render({ canvasContext: pc.getContext('2d'), viewport: vp }).promise;
+          ctx.drawImage(pc, (c.width - pc.width) / 2, (c.height - pc.height) / 2);
+        }
+      } else {
+        renderDocThumbnailCanvas(activeDoc, state.activePageIndex, c);
+      }
+      if (pg?.pdfPage) {
+        ctx.save();
+        ctx.scale(c.width / PAGE_W, c.height / PAGE_H);
+        const o = getPageOrigin(state.activePageIndex);
+        ctx.translate(-o.x, -o.y);
+        for (const st of pg.strokes) if (st.tool === 'highlighter') drawRibbonStroke(ctx, st, false);
+        for (const st of pg.strokes) if (st.tool !== 'highlighter') drawRibbonStroke(ctx, st, false);
+        ctx.restore();
+      }
       const a = document.createElement('a');
       a.href = c.toDataURL('image/png');
       a.download = `${activeDoc.title.replace(/[^a-z0-9-_]+/gi, '_')}_p${state.activePageIndex + 1}.png`;
       a.click();
-      showToast('Exported PNG');
+      showToast('Exported high-res PNG');
     }
 
     function exportActiveSvg() {
@@ -4238,7 +4787,7 @@
     function initGlobalListeners() {
       // Margin click dismiss for popovers
       document.addEventListener('pointerdown', (e) => {
-        const insidePop = e.target.closest('.popover-panel, #pages-drawer, #tool-popover, #filter-btn, #editor-more-btn, #pages-toggle-btn, [data-tool-btn]');
+        const insidePop = e.target.closest('.popover-panel, #folder-color-popover, #pages-drawer, #tool-popover, #filter-btn, #editor-more-btn, #pages-toggle-btn, .mac-dot, [data-tool-btn]');
         if (!insidePop) closeAllPopovers();
       });
 
@@ -4296,8 +4845,19 @@
           if (typeof savedPrefs.foldersOnTop === 'boolean') state.foldersOnTop = savedPrefs.foldersOnTop;
           if (typeof savedPrefs.darkPaperInvert === 'boolean') state.darkPaperInvert = savedPrefs.darkPaperInvert;
           if (typeof savedPrefs.mouseDraws === 'boolean') state.mouseDraws = savedPrefs.mouseDraws;
-          if (Array.isArray(savedPrefs.presets) && savedPrefs.presets.length > 0) {
-            state.presets = savedPrefs.presets.filter((p) => p && state.toolSettings[p.tool]);
+          if (Array.isArray(savedPrefs.paletteColors) && savedPrefs.paletteColors.length > 0) {
+            state.paletteColors = savedPrefs.paletteColors.filter((c) => typeof c === 'string' && c.startsWith('#'));
+          } else if (Array.isArray(savedPrefs.presets) && savedPrefs.presets.length > 0) {
+            // Migrate old presets cleanly to universal unlocked pen colors (drop highlighter squares)
+            const seen = new Set();
+            const migrated = [];
+            for (const p of savedPrefs.presets) {
+              if (p && p.tool !== 'highlighter' && typeof p.color === 'string' && !seen.has(p.color.toLowerCase())) {
+                seen.add(p.color.toLowerCase());
+                migrated.push(p.color);
+              }
+            }
+            if (migrated.length > 0) state.paletteColors = migrated;
           }
         }
 
