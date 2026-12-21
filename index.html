@@ -159,81 +159,127 @@
     .mac-dot::after {
       content: "";
       position: absolute;
-      inset: -5px;
+      inset: -5px -2px;
     }
     .mac-dot svg {
-      width: 7.5px;
-      height: 7.5px;
+      width: 6.5px;
+      height: 6.5px;
+      color: rgba(0, 0, 0, 0.62);
       opacity: 0;
-      color: rgba(20, 20, 20, 0.78);
       transition: opacity 120ms var(--ease-out);
+      pointer-events: none;
     }
-    .group:hover .mac-dot svg,
-    .group:focus-within .mac-dot svg,
+    .mac-dot:hover svg,
     .mac-dot:focus-visible svg {
       opacity: 1;
+    }
+    .mac-dot:hover {
+      filter: brightness(0.94);
+    }
+    .mac-dot:active {
+      transform: scale(0.88);
     }
     @media (hover: none) {
       .mac-dot svg {
         opacity: 0.72;
       }
     }
-    .mac-dot:hover {
-      transform: scale(1.14);
-      filter: brightness(0.95);
-    }
-    .mac-dot:active {
-      transform: scale(0.92);
-    }
 
-    /* Bottom drop zone when dragging an item out of a folder */
+    /* Bottom drop zone confirming removal out of a folder */
     #folder-remove-dropzone {
       position: fixed;
       left: 50%;
       bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
       z-index: 60;
-      transform: translate(-50%, 16px) scale(0.95);
       opacity: 0;
+      transform: translate(-50%, 16px) scale(0.95);
       pointer-events: none;
-      transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      transition: opacity 170ms var(--ease-out), transform 190ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
     }
     #folder-remove-dropzone[data-visible="true"] {
       opacity: 1;
-      pointer-events: auto;
       transform: translate(-50%, 0) scale(1);
+      pointer-events: auto;
     }
     #folder-remove-dropzone[data-over="true"] {
-      background: var(--accent) !important;
-      border-color: transparent !important;
-      color: #ffffff !important;
+      background: var(--accent-soft);
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
       transform: translate(-50%, -2px) scale(1.03);
-      box-shadow: 0 12px 30px rgba(37, 78, 245, 0.34);
     }
 
-    /* Refined subtle scrollbars */
-    .thin-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .thin-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .thin-scroll::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 999px;
-    }
-    .thin-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-strong) transparent;
-    }
-
-    /* Frosted elevated glass panels */
+    /* Frosted elevated glass panels (lighter blur cuts iPad GPU lag significantly) */
     .glass-bar {
       background: var(--bg-glass);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
       border: 1px solid var(--border-alpha);
       box-shadow: var(--shadow-bar);
+    }
+
+    /* Small white floating ball shown while dragging the toolbar to dock */
+    #toolbar-drag-ball {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.10);
+      pointer-events: none;
+      z-index: 85;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0) scale(0.55);
+      transition: opacity 110ms var(--ease-out), box-shadow 140ms var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #toolbar-drag-ball[data-visible="true"] {
+      opacity: 1;
+    }
+    #toolbar-drag-ball[data-snapping="true"] {
+      box-shadow: 0 0 0 4px rgba(37, 78, 245, 0.24), 0 10px 26px rgba(15, 23, 42, 0.24);
+    }
+
+    /* Full-bleed circular toolbar color dots & RGB rainbow button */
+    .tb-color-btn {
+      position: relative;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      padding: 0;
+      border: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+      transition: transform 110ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+    .tb-color-btn:hover {
+      transform: scale(1.1);
+    }
+    .tb-color-btn:active {
+      transform: scale(0.93);
+    }
+    .tb-color-btn[data-active="true"] {
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--accent), inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+    .tb-rgb-btn {
+      background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899, #ef4444);
+    }
+
+    /* Smooth toolbar collapse/expand when dragging */
+    #floating-toolbar {
+      transition: opacity 140ms var(--ease-out), transform 170ms var(--ease-out);
+    }
+    #floating-toolbar[data-dragging="true"] {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.72) !important;
     }
 
     /* Drawing viewport touch/callout lock (vital for iPad Safari Palm Rejection) */
@@ -429,11 +475,11 @@
     }
 
     @keyframes cardFadeUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .card-stagger {
-      animation: cardFadeUp 260ms var(--ease-out) both;
+      animation: cardFadeUp 200ms var(--ease-out) both;
     }
 
     /* =========================================================================
@@ -738,6 +784,14 @@
   <!-- Persistent Folder Color Popover (yellow tab button; closes on margin click only) -->
   <div id="folder-color-popover" class="popover-panel glass-bar fixed z-[75] w-[228px] rounded-[16px] p-3 text-[12.5px]" style="transform-origin: top left;"></div>
 
+  <!-- RGB Color Picker Popover (+ 5 extra default swatches underneath) -->
+  <div id="rgb-color-popover" class="popover-panel glass-bar fixed z-[75] w-[236px] rounded-[16px] p-3 text-[12.5px]" style="transform-origin: top center;"></div>
+
+  <!-- Small white floating ball displayed while dragging toolbar -->
+  <div id="toolbar-drag-ball" data-visible="false" data-snapping="false" aria-hidden="true">
+    <span class="block h-1.5 w-1.5 rounded-full" style="background: rgba(15, 23, 42, 0.22);"></span>
+  </div>
+
   <!-- Quarter-Donut Fullscreen Blur Backdrop (tap margin to close) -->
   <div id="qdonut-backdrop" onclick="closeQDonut()" aria-hidden="true"></div>
 
@@ -802,18 +856,9 @@
         </div>
       </div>
 
-      <!-- Right Controls: Hand-Ban Toggle, Undo/Redo, Split View, Pages & Paper, More -->
+      <!-- Right Controls: Hand-Ban Toggle, Split View, Pages & Paper, More -->
       <div class="flex shrink-0 items-center gap-1">
         <button type="button" id="hand-mode-btn" class="btn-press flex h-8 items-center gap-1.5 rounded-[10px] border px-2 text-[11.5px] font-semibold" style="border-color: var(--border-alpha); background: var(--bg-subtle); color: var(--text-primary);" onclick="cycleHandMode()" title="Cycle Apple Pencil / Hand-Ban mode" aria-label="Apple Pencil hand mode"></button>
-
-        <div class="mx-0.5 hidden h-5 w-px sm:block" style="background: var(--border-alpha);"></div>
-
-        <button type="button" id="undo-btn" class="btn-press flex h-8 w-8 items-center justify-center rounded-[9px] hover:bg-[var(--bg-hover)] disabled:opacity-35" style="color: var(--text-secondary);" onclick="undo()" title="Undo (⌘Z)" aria-label="Undo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-        </button>
-        <button type="button" id="redo-btn" class="btn-press flex h-8 w-8 items-center justify-center rounded-[9px] hover:bg-[var(--bg-hover)] disabled:opacity-35" style="color: var(--text-secondary);" onclick="redo()" title="Redo (⌘⇧Z)" aria-label="Redo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
-        </button>
 
         <div class="mx-0.5 hidden h-5 w-px sm:block" style="background: var(--border-alpha);"></div>
 
@@ -858,7 +903,7 @@
     <!-- Always-Visible Document Tab Strip -->
     <div id="document-tab-strip" class="pl-safe pr-safe flex h-10 shrink-0 items-center gap-1 border-b" style="background: var(--bg-app); border-color: var(--border-alpha);">
       <div id="document-tabs" class="thin-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1"></div>
-      <button type="button" class="btn-press flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] hover:bg-[var(--bg-hover)]" style="color: var(--text-secondary);" onclick="createNewDoc('paged', 'blank', { promptRename: true })" title="New Note Tab" aria-label="New Note Tab">
+      <button type="button" class="btn-press flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] hover:bg-[var(--bg-hover)]" style="color: var(--text-secondary);" onclick="openNoteDriveModal()" title="Open Note Drive" aria-label="Open Note Drive">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
@@ -966,9 +1011,9 @@
     ];
 
     // Universal unlocked color palettes
-    const PEN_SWATCHES = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#c26d09', '#6d28d9', '#0f766e', '#64748b', '#9d174d'];
+    const PEN_SWATCHES = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#7c3aed', '#0d9488', '#0284c7', '#64748b', '#db2777'];
     const HL_SWATCHES = ['#fde68a', '#bae6fd', '#bbf7d0', '#fbcfe8', '#ddd6fe'];
-    const LASER_SWATCHES = ['#ef4444', '#f97316', '#3b82f6', '#ec4899'];
+    const RGB_EXTRA_DEFAULTS = ['#f97316', '#eab308', '#0d9488', '#0284c7', '#db2777'];
 
     const ICONS = {
       pen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="1.4"/></svg>',
@@ -979,8 +1024,10 @@
       // Redesigned clean diagonal laser pointer with focused beam & glowing dot
       laser: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.7 17.7l6.5-6.5 2.6 2.6-6.5 6.5a1.85 1.85 0 0 1-2.6-2.6z"/><path d="M13.1 10.9l3.3-3.3"/><circle cx="18.2" cy="5.8" r="2" fill="currentColor" stroke="none"/><path d="M18.2 2v1M22 5.8h-1M20.9 3.1l-.7.7"/></svg>',
       addPage: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
-      folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.66 0 1.3.26 1.77.73L13 6.3h5.5A2.5 2.5 0 0 1 21 8.8v8.7A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11z"/></svg>',
-      grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      undo: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+      redo: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>',
+      grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.9a2 2 0 0 1 1.48.66L12.1 6h6.4A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z"/></svg>',
       list: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
       sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
       moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
@@ -999,8 +1046,8 @@
       { id: 'laser', label: 'Laser Pen (Z)' },
     ];
 
-    // Universal unlocked color swatches on toolbar (no locked pen styles or highlighter squares)
-    const DEFAULT_PALETTE_COLORS = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#c26d09', '#6d28d9', '#64748b'];
+    // Universal unlocked color swatches on toolbar (mud brown removed; paired with RGB button)
+    const DEFAULT_PALETTE_COLORS = ['#181a1f', '#254ef5', '#c92a2a', '#197352', '#7c3aed', '#64748b'];
 
     /* =========================================================================
        2. GLOBAL APPLICATION STATE
@@ -1034,7 +1081,7 @@
         eraser: { radius: 7, mode: 'slice', target: 'all' },
         rectSelect: { filter: 'all' },
         lasso: { filter: 'all' },
-        laser: { color: '#ef4444', size: 6.5, stayMs: 800 },
+        laser: { color: '#ff1f1f', size: 3.5, stayMs: 1000 },
       },
       paletteColors: [...DEFAULT_PALETTE_COLORS],
 
@@ -1068,6 +1115,14 @@
     let modalSaveCallback = null;
     let currentToolPopoverId = null;
     let activeColorFolderId = null;
+    let cachedFontSans = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif';
+    let boardDotPattern = null;
+    let boardDotPatternDark = null;
+    let shouldAnimateLibraryCards = true;
+    let baseRenderRaf = null;
+    let activeRenderRaf = null;
+    let isZoomPanning = false;
+    let zoomSettleTimer = null;
 
     // Live input trackers
     const activeTouches = new Map();
@@ -1110,6 +1165,8 @@
     let dbPromise = null;
     let pdfjsReady = false;
     let memoryFallbackStore = {};
+    let noteDriveFolderId = null;
+    let pendingUploadFolderId = undefined;
 
     /* =========================================================================
        3. INDEXEDDB PERSISTENCE (Safe in-memory fallback if blocked)
@@ -1183,7 +1240,12 @@
         pages: (doc.pages || []).map((p) => ({
           ...p,
           strokes: (p.strokes || []).map((s) => ({
-            ...s,
+            id: s.id,
+            tool: s.tool,
+            color: s.color,
+            size: s.size,
+            style: s.style,
+            isShape: !!s.isShape,
             pts: Array.from(s.pts instanceof Float32Array ? s.pts : []),
           })),
         })),
@@ -1288,8 +1350,41 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    function shadeHex(hex, percent) {
+      const { r, g, b } = hexToRgb(hex);
+      const target = percent < 0 ? 0 : 255;
+      const p = Math.abs(percent) / 100;
+      return rgbToHex(r + (target - r) * p, g + (target - g) * p, b + (target - b) * p);
+    }
+
     function isDarkPaperActive() {
       return state.theme === 'dark' && state.darkPaperInvert;
+    }
+
+    function openModal(innerHtml, onMarginOrEnterSave = null, maxWidthClass = 'max-w-sm') {
+      const back = document.getElementById('modal-backdrop');
+      const card = document.getElementById('modal-card');
+      if (!back || !card) return;
+      modalSaveCallback = onMarginOrEnterSave;
+      card.className = `glass-bar w-full ${maxWidthClass} rounded-[18px] p-4`;
+      card.innerHTML = innerHtml;
+      back.classList.remove('hidden');
+      back.classList.add('flex');
+      const firstInput = card.querySelector('input');
+      if (firstInput) setTimeout(() => { firstInput.focus(); firstInput.select(); }, 30);
+    }
+
+    function closeModal(runSave = false) {
+      const back = document.getElementById('modal-backdrop');
+      const card = document.getElementById('modal-card');
+      const cb = modalSaveCallback;
+      modalSaveCallback = null;
+      if (runSave && typeof cb === 'function') cb();
+      if (back) {
+        back.classList.add('hidden');
+        back.classList.remove('flex');
+      }
+      if (card) card.className = 'glass-bar w-full max-w-sm rounded-[18px] p-4';
     }
 
     function adaptInkColor(hex, darkPaper, isHL = false) {
@@ -1382,29 +1477,6 @@
       zoomToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1200);
     }
 
-    function openModal(innerHtml, onMarginOrEnterSave = null) {
-      const back = document.getElementById('modal-backdrop');
-      const card = document.getElementById('modal-card');
-      if (!back || !card) return;
-      modalSaveCallback = onMarginOrEnterSave;
-      card.innerHTML = innerHtml;
-      back.classList.remove('hidden');
-      back.classList.add('flex');
-      const firstInput = card.querySelector('input');
-      if (firstInput) setTimeout(() => { firstInput.focus(); firstInput.select(); }, 30);
-    }
-
-    function closeModal(runSave = false) {
-      const back = document.getElementById('modal-backdrop');
-      const cb = modalSaveCallback;
-      modalSaveCallback = null;
-      if (runSave && typeof cb === 'function') cb();
-      if (back) {
-        back.classList.add('hidden');
-        back.classList.remove('flex');
-      }
-    }
-
     /* =========================================================================
        5. SEED DEMO WORKSPACE (Nested folders, Cornell Note, Blank, Board)
        ========================================================================= */
@@ -1425,107 +1497,9 @@
     }
 
     function seedDemoData() {
-      const fCS = { id: 'fld_cs101', name: 'CS101', color: '#3b66ff', parentId: null };
-      const fAlgo = { id: 'fld_algo', name: 'Algorithms', color: '#10b981', parentId: 'fld_cs101' };
-      state.folders = [fCS, fAlgo];
-
-      // Starter Paged Note (Cornell template with crisp ink + multiply highlight)
-      const cornellStrokes = [
-        makeCurveStroke([[74, 158, 0.55], [202, 158, 0.55]], '#fde68a', 20, 'highlighter', 'ballpoint', true),
-        makeCurveStroke([[280, 158, 0.5], [520, 158, 0.5]], '#bae6fd', 18, 'highlighter', 'ballpoint', true),
-        makeCurveStroke([[76, 156, 0.5], [88, 156, 0.6], [100, 155, 0.55], [110, 160, 0.45], [122, 156, 0.62], [136, 154, 0.5], [156, 158, 0.55]], '#181a1f', 3.0),
-        makeCurveStroke([[290, 154, 0.45], [320, 156, 0.65], [360, 155, 0.5], [402, 159, 0.6], [448, 154, 0.55], [492, 158, 0.45]], '#181a1f', 2.8),
-        makeCurveStroke([[290, 224, 0.4], [380, 226, 0.7], [460, 224, 0.55], [550, 225, 0.6], [640, 223, 0.45]], '#254ef5', 2.6, 'pen', 'ballpoint'),
-        makeCurveStroke([[290, 272, 0.5], [395, 270, 0.62], [495, 274, 0.5], [610, 271, 0.58]], '#181a1f', 2.7),
-        // Simple graph diagram nodes + edges
-        makeCurveStroke([[360, 380, 0.55], [384, 380, 0.55], [400, 396, 0.55], [384, 418, 0.55], [358, 418, 0.55], [344, 398, 0.55], [360, 380, 0.55]], '#254ef5', 2.6, 'pen', 'ballpoint', true),
-        makeCurveStroke([[520, 380, 0.55], [544, 380, 0.55], [560, 396, 0.55], [544, 418, 0.55], [518, 418, 0.55], [504, 398, 0.55], [520, 380, 0.55]], '#197352', 2.6, 'pen', 'ballpoint', true),
-        makeCurveStroke([[400, 398, 0.55], [504, 398, 0.55]], '#181a1f', 2.4, 'pen', 'ballpoint', true),
-        makeCurveStroke([[372, 418, 0.55], [442, 498, 0.55]], '#181a1f', 2.4, 'pen', 'ballpoint', true),
-        makeCurveStroke([[532, 418, 0.55], [462, 498, 0.55]], '#181a1f', 2.4, 'pen', 'ballpoint', true),
-        makeCurveStroke([[438, 502, 0.55], [466, 502, 0.55], [480, 520, 0.55], [464, 540, 0.55], [438, 540, 0.55], [424, 520, 0.55], [438, 502, 0.55]], '#c92a2a', 2.6, 'pen', 'ballpoint', true),
-      ];
-
-      const doc1 = hydrateDoc({
-        id: 'doc_cs101_graphs',
-        title: 'CS101 — Graph Traversal & Complexity',
-        type: 'paged',
-        folderId: null,
-        starred: true,
-        updatedAt: Date.now() - 1000 * 60 * 18,
-        pages: [
-          {
-            id: 'pg_demo_1',
-            template: 'cornell',
-            strokes: cornellStrokes,
-            items: [
-              { id: 'it_1', type: 'text', x: 74, y: 78, w: 460, text: 'Graph Traversal: BFS vs. DFS', size: 22, color: '#181a1f', weight: 700 },
-              { id: 'it_2', type: 'text', x: 74, y: 122, w: 150, text: 'Queue (FIFO)', size: 14, color: '#254ef5', weight: 600 },
-              { id: 'it_3', type: 'text', x: 286, y: 122, w: 410, text: 'BFS explores level-by-level — finds shortest unweighted path in O(V + E).', size: 14, color: '#181a1f', weight: 400 },
-              { id: 'it_4', type: 'text', x: 74, y: 318, w: 150, text: 'Stack / Recursion', size: 14, color: '#197352', weight: 600 },
-              { id: 'it_5', type: 'text', x: 286, y: 318, w: 410, text: 'DFS dives deep first — great for cycle checks & topological sorting.', size: 14, color: '#181a1f', weight: 400 },
-              { id: 'it_6', type: 'text', x: 74, y: 892, w: 620, text: 'Summary: Both visit every reachable vertex and edge once -> O(V + E).', size: 14, color: '#535865', weight: 500 },
-            ],
-          },
-          {
-            id: 'pg_demo_2',
-            template: 'blank',
-            strokes: [
-              makeCurveStroke([[120, 180, 0.45], [220, 186, 0.7], [340, 178, 0.52], [470, 184, 0.6]], '#181a1f', 2.8),
-            ],
-            items: [
-              { id: 'it_7', type: 'text', x: 80, y: 88, w: 300, text: 'Practice Problems', size: 19, color: '#181a1f', weight: 600 },
-            ],
-          },
-        ],
-      });
-
-      // Starter Infinite Board (compact balanced layout — zero ugly margin)
-      const boardStrokes = [
-        makeCurveStroke([[40, 50, 0.55], [240, 50, 0.55], [240, 150, 0.55], [40, 150, 0.55], [40, 50, 0.55]], '#254ef5', 2.8, 'pen', 'ballpoint', true),
-        makeCurveStroke([[320, 50, 0.55], [520, 50, 0.55], [520, 150, 0.55], [320, 150, 0.55], [320, 50, 0.55]], '#197352', 2.8, 'pen', 'ballpoint', true),
-        makeCurveStroke([[180, 220, 0.55], [380, 220, 0.55], [380, 320, 0.55], [180, 320, 0.55], [180, 220, 0.55]], '#c26d09', 2.8, 'pen', 'ballpoint', true),
-        makeCurveStroke([[240, 100, 0.55], [320, 100, 0.55]], '#181a1f', 2.5, 'pen', 'ballpoint', true),
-        makeCurveStroke([[140, 150, 0.55], [240, 220, 0.55]], '#181a1f', 2.5, 'pen', 'ballpoint', true),
-        makeCurveStroke([[420, 150, 0.55], [320, 220, 0.55]], '#181a1f', 2.5, 'pen', 'ballpoint', true),
-        makeCurveStroke([[64, 128, 0.5], [128, 124, 0.65], [210, 128, 0.45]], '#fde68a', 15, 'highlighter', 'ballpoint', true),
-      ];
-
-      const doc2 = hydrateDoc({
-        id: 'doc_folio_board',
-        title: 'Folio Architecture — Polyglot Board',
-        type: 'board',
-        folderId: null,
-        starred: false,
-        updatedAt: Date.now() - 1000 * 60 * 64,
-        pages: [
-          {
-            id: 'pg_board_1',
-            template: 'dot',
-            strokes: boardStrokes,
-            items: [
-              { id: 'bi_1', type: 'text', x: 64, y: 78, w: 160, text: 'TypeScript Shell', size: 15, color: '#254ef5', weight: 700 },
-              { id: 'bi_2', type: 'text', x: 64, y: 106, w: 160, text: 'Pencil events & UI', size: 12, color: '#535865', weight: 500 },
-              { id: 'bi_3', type: 'text', x: 344, y: 78, w: 160, text: 'Rust / WASM', size: 15, color: '#197352', weight: 700 },
-              { id: 'bi_4', type: 'text', x: 344, y: 106, w: 160, text: 'Stroke slice & R-tree', size: 12, color: '#535865', weight: 500 },
-              { id: 'bi_5', type: 'text', x: 204, y: 248, w: 160, text: 'IndexedDB / PDF.js', size: 15, color: '#c26d09', weight: 700 },
-              { id: 'bi_6', type: 'text', x: 204, y: 276, w: 160, text: 'Local-first storage', size: 12, color: '#535865', weight: 500 },
-            ],
-          },
-        ],
-      });
-
-      const doc3 = hydrateDoc({
-        id: 'doc_algo_scratch',
-        title: 'Dijkstra Notes',
-        type: 'paged',
-        folderId: 'fld_algo',
-        starred: false,
-        updatedAt: Date.now() - 1000 * 60 * 180,
-        pages: [{ id: 'pg_algo_1', template: 'blank', strokes: [], items: [{ id: 'al_1', type: 'text', x: 76, y: 84, w: 320, text: 'Priority Queue Relaxation Steps', size: 18, color: '#181a1f', weight: 600 }] }],
-      });
-
-      state.docs = [doc1, doc2, doc3];
+      // Start with a clean empty workspace (no default seeded files or folders)
+      state.folders = [];
+      state.docs = [];
     }
 
     /* =========================================================================
@@ -1603,7 +1577,7 @@
     function resizeCanvases() {
       if (!stageEl || !baseCanvas || !activeCanvas || state.view !== 'editor') return;
       const { w, h } = getStageSize();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       baseCanvas.width = Math.round(w * dpr);
       baseCanvas.height = Math.round(h * dpr);
       activeCanvas.width = Math.round(w * dpr);
@@ -1619,6 +1593,49 @@
       eraserScratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderBase();
       renderActive();
+    }
+
+    // Coalesce pan/zoom/draw redraws to 1 render per animation frame for smooth 60fps
+    function scheduleRenderBase() {
+      if (baseRenderRaf) return;
+      baseRenderRaf = requestAnimationFrame(() => {
+        baseRenderRaf = null;
+        renderBase();
+      });
+    }
+
+    function scheduleRenderActive() {
+      if (activeRenderRaf) return;
+      activeRenderRaf = requestAnimationFrame(() => {
+        activeRenderRaf = null;
+        renderActive();
+      });
+    }
+
+    function markCameraInteracting() {
+      isZoomPanning = true;
+      clearTimeout(zoomSettleTimer);
+      zoomSettleTimer = setTimeout(() => {
+        isZoomPanning = false;
+        scheduleRenderBase();
+      }, 180);
+    }
+
+    function getBoardDotPattern(ctx, darkPaper) {
+      if (darkPaper && boardDotPatternDark) return boardDotPatternDark;
+      if (!darkPaper && boardDotPattern) return boardDotPattern;
+      const tile = document.createElement('canvas');
+      tile.width = 32;
+      tile.height = 32;
+      const tctx = tile.getContext('2d');
+      tctx.fillStyle = darkPaper ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.15)';
+      tctx.beginPath();
+      tctx.arc(16, 16, 1.35, 0, Math.PI * 2);
+      tctx.fill();
+      const pat = ctx.createPattern(tile, 'repeat');
+      if (darkPaper) boardDotPatternDark = pat;
+      else boardDotPattern = pat;
+      return pat;
     }
 
     function fitView(silentZoom = false) {
@@ -1818,7 +1835,7 @@
 
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingQuality = isZoomPanning ? 'low' : 'high';
 
       if (entry) {
         const fit = Math.min(targetW / entry.w, targetH / entry.h);
@@ -1836,7 +1853,7 @@
       }
       ctx.restore();
 
-      if (allowUpgrade && !exact) {
+      if (allowUpgrade && !exact && !isZoomPanning) {
         requestPdfPageRender(doc, pg.pdfPage, desired, onReady);
       }
       return true;
@@ -1847,7 +1864,7 @@
         if (it.type === 'text') {
           ctx.save();
           ctx.fillStyle = adaptInkColor(it.color || '#181a1f', darkPaper, false);
-          ctx.font = `${it.weight || 400} ${it.size || 15}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-sans')}`;
+          ctx.font = `${it.weight || 400} ${it.size || 15}px ${cachedFontSans}`;
           ctx.textBaseline = 'top';
           const lines = wrapText(ctx, it.text || '', it.w || 360);
           const lh = (it.size || 15) * 1.42;
@@ -1858,7 +1875,7 @@
           if (img && img.complete && img.naturalWidth > 0) {
             ctx.save();
             ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
+            ctx.imageSmoothingQuality = isZoomPanning ? 'low' : 'high';
             ctx.drawImage(img, it.x || 0, it.y || 0, it.w || 300, it.h || 200);
             ctx.restore();
           }
@@ -1867,24 +1884,98 @@
     }
 
     function wrapText(ctx, text, maxW) {
-      const words = String(text).split(/\s+/);
+      const words = String(text || '').split(/\s+/);
       const lines = [];
-      let cur = '';
+      let line = '';
       for (const word of words) {
-        const test = cur ? `${cur} ${word}` : word;
-        if (ctx.measureText(test).width > maxW && cur) {
-          lines.push(cur);
-          cur = word;
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = word;
         } else {
-          cur = test;
+          line = test;
         }
       }
-      if (cur) lines.push(cur);
+      if (line) lines.push(line);
       return lines;
     }
 
-    // Gap-free variable-width stroke renderer (fixes Fountain & Brush dropouts & refines Ballpoint width)
-    function drawRibbonStroke(ctx, stroke, darkPaper) {
+    // Build a single unified clockwise Path2D silhouette for Fountain & Brush strokes.
+    // All circles (arc false) and bridging quads share screen-clockwise winding so nonzero fill
+    // has ZERO gaps, ZERO holes, ZERO post-lift WebKit glitches, and renders in 1 GPU fill call!
+    function buildStrokePath2D(pts, size, brushMode) {
+      const n = Math.floor(pts.length / PT_STRIDE);
+      const path = new Path2D();
+      if (n <= 0) return path;
+
+      const widthAt = (i) => {
+        const p = Math.max(0.14, Math.min(1, Number.isFinite(pts[i * PT_STRIDE + 2]) ? pts[i * PT_STRIDE + 2] : 0.55));
+        const edgeFade = Math.min(1, i / 1.8, (n - 1 - i) / 2.2 + 0.44);
+        const factor = brushMode ? (0.28 + p * 1.28) * (0.62 + 0.38 * edgeFade) : (0.44 + p * 0.68) * (0.76 + 0.24 * edgeFade);
+        return Math.max(0.75, size * factor) * 0.5;
+      };
+
+      if (n === 1) {
+        const r0 = widthAt(0);
+        path.moveTo(pts[0] + r0, pts[1]);
+        path.arc(pts[0], pts[1], r0, 0, Math.PI * 2, false);
+        return path;
+      }
+
+      // Generate smoothly subdivided quadratic samples
+      const samples = [{ x: pts[0], y: pts[1], r: widthAt(0) }];
+      let prevX = pts[0], prevY = pts[1], prevR = samples[0].r;
+      for (let i = 1; i < n; i++) {
+        const cx = pts[i * PT_STRIDE];
+        const cy = pts[i * PT_STRIDE + 1];
+        const endX = (i < n - 1) ? (cx + pts[(i + 1) * PT_STRIDE]) * 0.5 : cx;
+        const endY = (i < n - 1) ? (cy + pts[(i + 1) * PT_STRIDE + 1]) * 0.5 : cy;
+        const endR = (i < n - 1) ? (widthAt(i) + widthAt(i + 1)) * 0.5 : widthAt(i);
+        const segDist = Math.hypot(endX - prevX, endY - prevY);
+        const steps = Math.max(1, Math.min(4, Math.ceil(segDist / 8)));
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          const u = 1 - t;
+          samples.push({
+            x: u * u * prevX + 2 * u * t * cx + t * t * endX,
+            y: u * u * prevY + 2 * u * t * cy + t * t * endY,
+            r: prevR + (endR - prevR) * t,
+          });
+        }
+        prevX = endX; prevY = endY; prevR = endR;
+      }
+
+      // Add clockwise disc at each sample + screen-clockwise bridging quad between samples
+      const s0 = samples[0];
+      path.moveTo(s0.x + s0.r, s0.y);
+      path.arc(s0.x, s0.y, s0.r, 0, Math.PI * 2, false);
+
+      for (let i = 1; i < samples.length; i++) {
+        const a = samples[i - 1];
+        const b = samples[i];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.05) continue;
+
+        if (d > Math.abs(b.r - a.r) + 0.01) {
+          const nx = -dy / d;
+          const ny = dx / d;
+          // Screen-clockwise winding (+y down) matching arc(..., false)
+          path.moveTo(a.x - nx * a.r, a.y - ny * a.r);
+          path.lineTo(b.x - nx * b.r, b.y - ny * b.r);
+          path.lineTo(b.x + nx * b.r, b.y + ny * b.r);
+          path.lineTo(a.x + nx * a.r, a.y + ny * a.r);
+          path.closePath();
+        }
+        path.moveTo(b.x + b.r, b.y);
+        path.arc(b.x, b.y, b.r, 0, Math.PI * 2, false);
+      }
+      return path;
+    }
+
+    // Gap-free high-speed stroke renderer (cached Path2D for Fountain/Brush + flat-ended Highlighter)
+    function drawRibbonStroke(ctx, stroke, darkPaper, isLive = false) {
       const pts = stroke.pts;
       if (!pts || pts.length < PT_STRIDE) return;
       const n = pts.length / PT_STRIDE;
@@ -1896,11 +1987,17 @@
         ctx.globalCompositeOperation = darkPaper ? 'screen' : 'multiply';
         ctx.globalAlpha = darkPaper ? 0.34 : 0.42;
         ctx.strokeStyle = drawCol;
+        ctx.fillStyle = drawCol;
         ctx.lineWidth = stroke.size;
-        ctx.lineCap = 'round';
+        // Flat horizontal chisel ends instead of round bulbs
+        ctx.lineCap = 'butt';
         ctx.lineJoin = 'round';
-        drawSmoothPolyline(ctx, pts);
-        ctx.stroke();
+        if (n === 1) {
+          ctx.fillRect(pts[0] - stroke.size * 0.25, pts[1] - stroke.size * 0.5, stroke.size * 0.5, stroke.size);
+        } else {
+          drawSmoothPolyline(ctx, pts);
+          ctx.stroke();
+        }
         ctx.restore();
         return;
       }
@@ -1925,53 +2022,19 @@
         return;
       }
 
-      // Variable-width quadratic Bézier segments with round caps/joins
-      // Eliminates polygon self-intersection holes so Fountain & Brush NEVER drop out mid-stroke!
+      // Fountain & Brush: single cached Path2D nonzero fill (identical during writing & after lift!)
       const brushMode = stroke.style === 'brush';
-      ctx.strokeStyle = drawCol;
-      ctx.fillStyle = drawCol;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const widthAt = (i) => {
-        const p = Math.max(0.14, Math.min(1, Number.isFinite(pts[i * PT_STRIDE + 2]) ? pts[i * PT_STRIDE + 2] : 0.55));
-        const edgeFade = Math.min(1, i / 1.8, (n - 1 - i) / 2.2 + 0.42);
-        const factor = brushMode ? (0.28 + p * 1.32) * (0.62 + 0.38 * edgeFade) : (0.44 + p * 0.72) * (0.76 + 0.24 * edgeFade);
-        return Math.max(0.75, stroke.size * factor);
-      };
-
-      const evalQuad = (x0, y0, cx, cy, x1, y1, t) => {
-        const u = 1 - t;
-        return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
-      };
-
-      let prevX = pts[0], prevY = pts[1], prevW = widthAt(0);
-      for (let i = 1; i < n; i++) {
-        const cx = pts[i * PT_STRIDE];
-        const cy = pts[i * PT_STRIDE + 1];
-        const endX = (i < n - 1) ? (cx + pts[(i + 1) * PT_STRIDE]) * 0.5 : cx;
-        const endY = (i < n - 1) ? (cy + pts[(i + 1) * PT_STRIDE + 1]) * 0.5 : cy;
-        const w1 = (i < n - 1) ? (widthAt(i) + widthAt(i + 1)) * 0.5 : widthAt(i);
-        const segDist = Math.hypot(endX - prevX, endY - prevY);
-        const steps = Math.max(1, Math.min(6, Math.ceil(segDist / 6)));
-
-        let sx = prevX, sy = prevY;
-        for (let k = 1; k <= steps; k++) {
-          const t = k / steps;
-          const [ex, ey] = evalQuad(prevX, prevY, cx, cy, endX, endY, t);
-          ctx.lineWidth = prevW + (w1 - prevW) * t;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-          sx = ex;
-          sy = ey;
+      let path;
+      if (isLive) {
+        path = buildStrokePath2D(pts, stroke.size, brushMode);
+      } else {
+        if (!stroke._cachedPath) {
+          stroke._cachedPath = buildStrokePath2D(pts, stroke.size, brushMode);
         }
-        prevX = endX;
-        prevY = endY;
-        prevW = w1;
+        path = stroke._cachedPath;
       }
-
+      ctx.fillStyle = drawCol;
+      ctx.fill(path, 'nonzero');
       ctx.restore();
     }
 
@@ -2005,24 +2068,17 @@
       baseCtx.scale(state.camera.scale, state.camera.scale);
 
       if (activeDoc.type === 'board') {
-        // Infinite dot grid covering viewport cleanly
+        // Infinite dot grid rendered in 1 CanvasPattern fill call instead of 1000+ arcs
         const tl = screenToWorld(0, 0);
         const br = screenToWorld(w, h);
-        const step = 32;
         if (state.camera.scale > 0.25) {
-          baseCtx.fillStyle = darkPaper ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.14)';
-          const sx = Math.floor(tl.x / step) * step;
-          const sy = Math.floor(tl.y / step) * step;
-          for (let y = sy; y <= br.y; y += step) {
-            for (let x = sx; x <= br.x; x += step) {
-              baseCtx.beginPath();
-              baseCtx.arc(x, y, 1.35 / Math.max(0.6, state.camera.scale), 0, Math.PI * 2);
-              baseCtx.fill();
-            }
-          }
+          baseCtx.fillStyle = getBoardDotPattern(baseCtx, darkPaper);
+          const sx = Math.floor(tl.x / 32) * 32;
+          const sy = Math.floor(tl.y / 32) * 32;
+          baseCtx.fillRect(sx, sy, br.x - sx + 32, br.y - sy + 32);
         }
         const pg = activeDoc.pages[0];
-        drawPageItems(baseCtx, pg, darkPaper, () => renderBase());
+        drawPageItems(baseCtx, pg, darkPaper, () => scheduleRenderBase());
         for (const s of pg.strokes) if (s.tool === 'highlighter') drawRibbonStroke(baseCtx, s, darkPaper);
         for (const s of pg.strokes) if (s.tool !== 'highlighter') drawRibbonStroke(baseCtx, s, darkPaper);
       } else {
@@ -2032,18 +2088,24 @@
           const tl = worldToScreen(o.x, o.y);
           const br = worldToScreen(o.x + PAGE_W, o.y + PAGE_H);
           if (br.x < -80 || tl.x > w + 80 || br.y < -80 || tl.y > h + 80) continue;
-          // Sheet shadow & paper fill (PDF pages stay crisp white paper so diagrams keep accurate color)
           const pg = activeDoc.pages[i];
           const isPdfPage = !!pg.pdfPage;
-          baseCtx.save();
-          baseCtx.shadowColor = darkPaper ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.09)';
-          baseCtx.shadowBlur = 22;
-          baseCtx.shadowOffsetY = 6;
+
+          // Cheap layered pseudo-shadow fills (10-30x faster than CPU shadowBlur on pinch/zoom!)
+          baseCtx.fillStyle = darkPaper ? 'rgba(0,0,0,0.22)' : 'rgba(15,23,42,0.035)';
+          baseCtx.beginPath();
+          baseCtx.roundRect ? baseCtx.roundRect(o.x - 1, o.y + 4, PAGE_W + 2, PAGE_H + 4, 10) : baseCtx.rect(o.x - 1, o.y + 4, PAGE_W + 2, PAGE_H + 4);
+          baseCtx.fill();
+          baseCtx.fillStyle = darkPaper ? 'rgba(0,0,0,0.26)' : 'rgba(15,23,42,0.05)';
+          baseCtx.beginPath();
+          baseCtx.roundRect ? baseCtx.roundRect(o.x, o.y + 2, PAGE_W, PAGE_H + 2, 9) : baseCtx.rect(o.x, o.y + 2, PAGE_W, PAGE_H + 2);
+          baseCtx.fill();
+
+          // Sheet paper fill (PDF pages stay crisp white paper so diagrams keep accurate color)
           baseCtx.fillStyle = isPdfPage ? '#ffffff' : (darkPaper ? '#1d1f26' : '#fdfcf9');
           baseCtx.beginPath();
           baseCtx.roundRect ? baseCtx.roundRect(o.x, o.y, PAGE_W, PAGE_H, 8) : baseCtx.rect(o.x, o.y, PAGE_W, PAGE_H);
           baseCtx.fill();
-          baseCtx.restore();
 
           // Clip all paper content strictly to sheet margins
           baseCtx.save();
@@ -2053,11 +2115,11 @@
           baseCtx.translate(o.x, o.y);
 
           if (isPdfPage) {
-            drawPdfPageBackground(baseCtx, activeDoc, pg, PAGE_W, PAGE_H, () => renderBase(), true);
+            drawPdfPageBackground(baseCtx, activeDoc, pg, PAGE_W, PAGE_H, () => scheduleRenderBase(), true);
           } else {
             drawTemplate(baseCtx, pg.template, PAGE_W, PAGE_H, darkPaper);
           }
-          drawPageItems(baseCtx, pg, isPdfPage ? false : darkPaper, () => renderBase());
+          drawPageItems(baseCtx, pg, isPdfPage ? false : darkPaper, () => scheduleRenderBase());
 
           // Highlighters render underneath dark ink
           for (const s of pg.strokes) {
@@ -2109,7 +2171,7 @@
           activeCtx.rect(o.x, o.y, PAGE_W, PAGE_H);
           activeCtx.clip();
         }
-        drawRibbonStroke(activeCtx, liveStroke, isPdfLive ? false : darkPaper);
+        drawRibbonStroke(activeCtx, liveStroke, isPdfLive ? false : darkPaper, true);
         activeCtx.restore();
       }
 
@@ -2183,7 +2245,7 @@
       if (eraserTrail.length > 1 && eraserScratchCanvas && eraserScratchCtx) {
         const now = performance.now();
         eraserTrail = eraserTrail.filter((p) => p.break || (now - p.t) < 280);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         eraserScratchCtx.save();
         eraserScratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         eraserScratchCtx.clearRect(0, 0, w, h);
@@ -2242,40 +2304,44 @@
         activeCtx.restore();
       }
 
-      // 7. Smooth translucent red writing Laser Pen (continuous Bézier strokes!)
+      // 7. Fully translucent bright red Laser Pen (single Path2D = zero opaque overlaps, 1s stay / 0.3s fade)
       if (laserStrokes.length > 0) {
         const now = performance.now();
-        const stayMs = state.toolSettings.laser.stayMs ?? 800;
-        const fadeDur = 440;
+        const stayMs = state.toolSettings.laser.stayMs ?? 1000;
+        const fadeDur = 300;
         const elapsedSinceWrite = activeLaserStroke ? 0 : Math.max(0, now - laserLastActivity - stayMs);
         const alphaMult = Math.max(0, 1 - elapsedSinceWrite / fadeDur);
         if (alphaMult > 0.01) {
-          const baseCol = state.toolSettings.laser.color || '#ef4444';
-          const sz = state.toolSettings.laser.size || 6.5;
+          const sz = state.toolSettings.laser.size || 3.5;
+          const combinedPath = new Path2D();
+          let hasAny = false;
           for (const ls of laserStrokes) {
             if (ls.pts.length < 2) continue;
-            const path = new Path2D();
-            path.moveTo(ls.pts[0].x, ls.pts[0].y);
+            hasAny = true;
+            combinedPath.moveTo(ls.pts[0].x, ls.pts[0].y);
             if (ls.pts.length === 2) {
-              path.lineTo(ls.pts[1].x, ls.pts[1].y);
+              combinedPath.lineTo(ls.pts[1].x, ls.pts[1].y);
             } else {
               for (let i = 1; i < ls.pts.length - 1; i++) {
-                path.quadraticCurveTo(ls.pts[i].x, ls.pts[i].y, (ls.pts[i].x + ls.pts[i + 1].x) * 0.5, (ls.pts[i].y + ls.pts[i + 1].y) * 0.5);
+                combinedPath.quadraticCurveTo(ls.pts[i].x, ls.pts[i].y, (ls.pts[i].x + ls.pts[i + 1].x) * 0.5, (ls.pts[i].y + ls.pts[i + 1].y) * 0.5);
               }
               const last = ls.pts[ls.pts.length - 1];
-              path.lineTo(last.x, last.y);
+              combinedPath.lineTo(last.x, last.y);
             }
+          }
+          if (hasAny) {
             activeCtx.save();
             activeCtx.lineCap = 'round';
             activeCtx.lineJoin = 'round';
-            // Soft outer translucent red halo
-            activeCtx.strokeStyle = hexToRgba(baseCol, 0.28 * alphaMult);
-            activeCtx.lineWidth = sz * 2.1;
-            activeCtx.stroke(path);
-            // Smooth crisp translucent red core (NO harsh white center)
-            activeCtx.strokeStyle = hexToRgba(baseCol, 0.72 * alphaMult);
+            // Soft outer translucent bright red glow (single pass across all strokes)
+            activeCtx.strokeStyle = '#ff1f1f';
+            activeCtx.globalAlpha = 0.16 * alphaMult;
+            activeCtx.lineWidth = sz * 2.5;
+            activeCtx.stroke(combinedPath);
+            // Main uniform translucent bright red line (no opaque core!)
+            activeCtx.globalAlpha = 0.48 * alphaMult;
             activeCtx.lineWidth = sz;
-            activeCtx.stroke(path);
+            activeCtx.stroke(combinedPath);
             activeCtx.restore();
           }
         }
@@ -2308,6 +2374,7 @@
         const rect = activeCanvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
+        markCameraInteracting();
         if (e.ctrlKey || e.metaKey) {
           const factor = Math.exp(-e.deltaY * 0.008);
           const next = Math.max(0.25, Math.min(4.0, state.camera.scale * factor));
@@ -2321,9 +2388,9 @@
           state.camera.y -= e.deltaY;
           syncActivePageFromCamera();
         }
-        renderBase();
-        renderActive();
-        positionSelectionBar();
+        scheduleRenderBase();
+        scheduleRenderActive();
+        if (state.selectedIds.size > 0) positionSelectionBar();
       }, { passive: false });
     }
 
@@ -2392,7 +2459,10 @@
         const isHL = state.activeTool === 'highlighter';
         const cfg = state.toolSettings[state.activeTool];
         const clamped = clampPointToPage(wpt.x, wpt.y, pgIdx);
-        const pressure = e.pointerType === 'pen' ? Math.max(0.1, e.pressure || 0.5) : 0.55;
+        const pressure = e.pointerType === 'pen' ? Math.max(0.14, e.pressure || 0.55) : 0.55;
+        const initBuf = new Float32Array(256 * PT_STRIDE);
+        initBuf[0] = clamped.x; initBuf[1] = clamped.y; initBuf[2] = pressure;
+        initBuf[3] = e.tiltX || 0; initBuf[4] = e.tiltY || 0; initBuf[5] = performance.now();
         liveStroke = {
           id: uid('str'),
           tool: state.activeTool,
@@ -2401,12 +2471,14 @@
           style: isHL ? 'ballpoint' : cfg.style,
           isShape: false,
           raw: [[clamped.x, clamped.y, pressure, e.tiltX || 0, e.tiltY || 0, performance.now()]],
-          pts: new Float32Array([clamped.x, clamped.y, pressure, e.tiltX || 0, e.tiltY || 0, performance.now()]),
+          buf: initBuf,
+          count: 1,
+          pts: initBuf.subarray(0, PT_STRIDE),
         };
         liveStrokePointerId = e.pointerId;
         lastRawPointerPos = { x: clamped.x, y: clamped.y };
         scheduleShapeHold();
-        renderActive();
+        scheduleRenderActive();
       } else if (state.activeTool === 'eraser') {
         eraserActive = true;
         eraserDidMutate = false;
@@ -2460,10 +2532,11 @@
           state.camera.scale = nextScale;
           state.camera.x = midX - anchorWx * nextScale;
           state.camera.y = midY - anchorWy * nextScale;
+          markCameraInteracting();
           showZoomToast();
-          renderBase();
-          renderActive();
-          positionSelectionBar();
+          scheduleRenderBase();
+          scheduleRenderActive();
+          if (state.selectedIds.size > 0) positionSelectionBar();
           return;
         }
       }
@@ -2475,18 +2548,19 @@
           state.camera.y += sy - dragMoveState.lastY;
           dragMoveState.lastX = sx;
           dragMoveState.lastY = sy;
+          markCameraInteracting();
           syncActivePageFromCamera();
-          renderBase();
-          renderActive();
-          positionSelectionBar();
+          scheduleRenderBase();
+          scheduleRenderActive();
+          if (state.selectedIds.size > 0) positionSelectionBar();
         } else if (dragMoveState.mode === 'moveSelection') {
           const dx = wpt.x - dragMoveState.lastWx;
           const dy = wpt.y - dragMoveState.lastWy;
           dragMoveState.lastWx = wpt.x;
           dragMoveState.lastWy = wpt.y;
           moveSelectedStrokes(dx, dy);
-          renderBase();
-          renderActive();
+          scheduleRenderBase();
+          scheduleRenderActive();
           positionSelectionBar();
         }
         return;
@@ -2506,16 +2580,27 @@
           const ny = prev[1] + (cl.y - prev[1]) * (1 - stab * 0.65);
           if (Math.hypot(nx - prev[0], ny - prev[1]) < 0.7) continue;
           const p = ev.pointerType === 'pen' ? Math.max(0.14, ev.pressure || 0.55) : Math.max(0.32, Math.min(0.86, 0.80 - Math.hypot(nx - prev[0], ny - prev[1]) * 0.015));
-          liveStroke.raw.push([nx, ny, p, ev.tiltX || 0, ev.tiltY || 0, performance.now()]);
-          if (Math.hypot(nx - lastRawPointerPos.x, ny - lastRawPointerPos.y) > 9) {
+          const ts = performance.now();
+          liveStroke.raw.push([nx, ny, p, ev.tiltX || 0, ev.tiltY || 0, ts]);
+
+          // Append into growable Float32Array (avoids allocating a brand new array on every event!)
+          if ((liveStroke.count + 1) * PT_STRIDE > liveStroke.buf.length) {
+            const grown = new Float32Array(liveStroke.buf.length * 2);
+            grown.set(liveStroke.buf);
+            liveStroke.buf = grown;
+          }
+          const off = liveStroke.count * PT_STRIDE;
+          liveStroke.buf[off] = nx; liveStroke.buf[off + 1] = ny; liveStroke.buf[off + 2] = p;
+          liveStroke.buf[off + 3] = ev.tiltX || 0; liveStroke.buf[off + 4] = ev.tiltY || 0; liveStroke.buf[off + 5] = ts;
+          liveStroke.count++;
+
+          if (Math.hypot(nx - lastRawPointerPos.x, ny - lastRawPointerPos.y) > 6) {
             lastRawPointerPos = { x: nx, y: ny };
             scheduleShapeHold();
           }
         }
-        const flat = new Float32Array(liveStroke.raw.length * PT_STRIDE);
-        liveStroke.raw.forEach((pt, idx) => { for (let k = 0; k < PT_STRIDE; k++) flat[idx * PT_STRIDE + k] = pt[k]; });
-        liveStroke.pts = flat;
-        renderActive();
+        liveStroke.pts = liveStroke.buf.subarray(0, liveStroke.count * PT_STRIDE);
+        scheduleRenderActive();
       } else if (eraserActive) {
         const rawEvents = (typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null) || [];
         const events = rawEvents.length > 0 ? rawEvents : [e];
@@ -2567,17 +2652,24 @@
       if (liveStroke && (liveStrokePointerId === null || e.pointerId === liveStrokePointerId)) {
         pushUndoSnapshot();
         const pg = activeDoc.pages[liveStrokePageIdx];
-        if (pg && liveStroke.pts.length >= PT_STRIDE) {
-          pg.strokes.push({
+        const finalPts = liveStroke.isShape
+          ? new Float32Array(liveStroke.pts)
+          : liveStroke.buf.slice(0, liveStroke.count * PT_STRIDE);
+        if (pg && finalPts.length >= PT_STRIDE) {
+          const strokeObj = {
             id: liveStroke.id,
             tool: liveStroke.tool,
             color: liveStroke.color,
             size: liveStroke.size,
             style: liveStroke.style,
             isShape: !!liveStroke.isShape,
-            pts: liveStroke.pts,
-            bbox: computeStrokeBbox(liveStroke.pts, liveStroke.size + 6),
-          });
+            pts: finalPts,
+            bbox: computeStrokeBbox(finalPts, liveStroke.size + 6),
+            _cachedPath: (!liveStroke.isShape && liveStroke.tool === 'pen' && liveStroke.style !== 'ballpoint' && finalPts.length >= PT_STRIDE * 3)
+              ? buildStrokePath2D(finalPts, liveStroke.size, liveStroke.style === 'brush')
+              : null,
+          };
+          pg.strokes.push(strokeObj);
         }
         liveStroke = null;
         liveStrokePointerId = null;
@@ -2625,21 +2717,21 @@
         let pathLen = 0;
         for (let i = 1; i < pts.length; i++) pathLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         let snapped = null;
-        if (pathLen > 24 && lineLen / pathLen > 0.86) {
+        if (pathLen > 40 && lineLen / pathLen > 0.90) {
           snapped = [[s[0], s[1], 0.55], [end[0], end[1], 0.55]];
-        } else if (Math.hypot(end[0] - s[0], end[1] - s[1]) < Math.max(40, pathLen * 0.22)) {
+        } else if (pathLen > 48 && Math.hypot(end[0] - s[0], end[1] - s[1]) < Math.max(36, pathLen * 0.20)) {
           let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
           pts.forEach((p) => { if (p[0] < x1) x1 = p[0]; if (p[1] < y1) y1 = p[1]; if (p[0] > x2) x2 = p[0]; if (p[1] > y2) y2 = p[1]; });
           const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = (x2 - x1) / 2, ry = (y2 - y1) / 2;
           let sumDev = 0;
           pts.forEach((p) => { const d = Math.hypot((p[0] - cx) / (rx || 1), (p[1] - cy) / (ry || 1)); sumDev += Math.abs(d - 1); });
-          if (sumDev / pts.length < 0.16 && rx > 10 && ry > 10) {
+          if (sumDev / pts.length < 0.15 && rx > 12 && ry > 12) {
             snapped = [];
             for (let i = 0; i <= 36; i++) {
               const a = (i / 36) * Math.PI * 2;
               snapped.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 0.55]);
             }
-          } else if (rx > 12 && ry > 12) {
+          } else if (rx > 14 && ry > 14) {
             snapped = [[x1, y1, 0.55], [x2, y1, 0.55], [x2, y2, 0.55], [x1, y2, 0.55], [x1, y1, 0.55]];
           }
         }
@@ -2649,9 +2741,9 @@
           liveStroke.pts = flat;
           liveStroke.isShape = true;
           snapFlash = { pts: flat, size: liveStroke.size, ts: performance.now() };
-          renderActive();
+          scheduleRenderActive();
         }
-      }, 450);
+      }, 550);
     }
 
     function distPointToSeg(px, py, ax, ay, bx, by) {
@@ -2660,6 +2752,28 @@
       if (lenSq < 1e-6) return Math.hypot(px - ax, py - ay);
       const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
       return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    }
+
+    function orient2d(ax, ay, bx, by, cx, cy) {
+      return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    }
+
+    function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const o1 = orient2d(ax, ay, bx, by, cx, cy);
+      const o2 = orient2d(ax, ay, bx, by, dx, dy);
+      const o3 = orient2d(cx, cy, dx, dy, ax, ay);
+      const o4 = orient2d(cx, cy, dx, dy, bx, by);
+      return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
+    }
+
+    function segToSegDist(ax, ay, bx, by, cx, cy, dx, dy) {
+      if (segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy)) return 0;
+      return Math.min(
+        distPointToSeg(ax, ay, cx, cy, dx, dy),
+        distPointToSeg(bx, by, cx, cy, dx, dy),
+        distPointToSeg(cx, cy, ax, ay, bx, by),
+        distPointToSeg(dx, dy, ax, ay, bx, by)
+      );
     }
 
     function eraseAtSegment(p1, p2) {
@@ -2678,38 +2792,51 @@
         if (cfg.target === 'highlighter' && s.tool !== 'highlighter') { nextStrokes.push(s); continue; }
         if (cfg.target === 'ink' && s.tool !== 'pen') { nextStrokes.push(s); continue; }
 
-        const hitBbox = (s.bbox.x1 - radius <= Math.max(p1.x, p2.x) && s.bbox.x2 + radius >= Math.min(p1.x, p2.x) &&
-                         s.bbox.y1 - radius <= Math.max(p1.y, p2.y) && s.bbox.y2 + radius >= Math.min(p1.y, p2.y));
+        // Wide brush strokes reach up to ~0.78× size radius
+        const strokeHalfW = s.style === 'brush' ? s.size * 0.72 : (s.style === 'fountain' ? s.size * 0.56 : s.size * 0.45);
+        const hitPad = radius + strokeHalfW;
+        const hitBbox = (s.bbox.x1 - hitPad <= Math.max(p1.x, p2.x) && s.bbox.x2 + hitPad >= Math.min(p1.x, p2.x) &&
+                         s.bbox.y1 - hitPad <= Math.max(p1.y, p2.y) && s.bbox.y2 + hitPad >= Math.min(p1.y, p2.y));
         if (!hitBbox) { nextStrokes.push(s); continue; }
 
         const n = s.pts.length / PT_STRIDE;
         let hitAny = false;
+        if (n === 1) {
+          if (distPointToSeg(s.pts[0], s.pts[1], p1.x, p1.y, p2.x, p2.y) <= hitPad) {
+            pushOnceUndo();
+            changed = true;
+            continue;
+          }
+          nextStrokes.push(s);
+          continue;
+        }
+
         if (cfg.mode === 'whole' || s.isShape) {
           for (let i = 0; i < n - 1; i++) {
             const ax = s.pts[i * PT_STRIDE], ay = s.pts[i * PT_STRIDE + 1];
             const bx = s.pts[(i + 1) * PT_STRIDE], by = s.pts[(i + 1) * PT_STRIDE + 1];
-            if (distPointToSeg(p2.x, p2.y, ax, ay, bx, by) <= radius + s.size * 0.45 || distPointToSeg(p1.x, p1.y, ax, ay, bx, by) <= radius + s.size * 0.45) {
+            if (segToSegDist(ax, ay, bx, by, p1.x, p1.y, p2.x, p2.y) <= hitPad) {
               hitAny = true; break;
             }
           }
-          if (n === 1 && distPointToSeg(s.pts[0], s.pts[1], p1.x, p1.y, p2.x, p2.y) <= radius + s.size * 0.45) hitAny = true;
           if (hitAny) { pushOnceUndo(); changed = true; continue; }
           nextStrokes.push(s);
           continue;
         }
 
-        // Partial slice mode
+        // Partial slice mode: check both vertices and segment crossings so fast swipes slice fountain/brush cleanly
         const keepSegs = [];
         let cur = [];
-        for (let i = 0; i < n; i++) {
-          const x = s.pts[i * PT_STRIDE], y = s.pts[i * PT_STRIDE + 1];
-          const hit = distPointToSeg(x, y, p1.x, p1.y, p2.x, p2.y) <= radius + s.size * 0.35;
-          if (hit) {
+        for (let i = 0; i < n - 1; i++) {
+          const ax = s.pts[i * PT_STRIDE], ay = s.pts[i * PT_STRIDE + 1];
+          const bx = s.pts[(i + 1) * PT_STRIDE], by = s.pts[(i + 1) * PT_STRIDE + 1];
+          if (segToSegDist(ax, ay, bx, by, p1.x, p1.y, p2.x, p2.y) <= hitPad) {
             hitAny = true;
             if (cur.length >= 2) keepSegs.push(cur);
             cur = [];
           } else {
-            cur.push(i);
+            if (cur.length === 0) cur.push(i);
+            cur.push(i + 1);
           }
         }
         if (cur.length >= 2) keepSegs.push(cur);
@@ -2719,7 +2846,8 @@
         for (const indices of keepSegs) {
           const sub = new Float32Array(indices.length * PT_STRIDE);
           indices.forEach((origI, outI) => { for (let k = 0; k < PT_STRIDE; k++) sub[outI * PT_STRIDE + k] = s.pts[origI * PT_STRIDE + k]; });
-          nextStrokes.push({ ...s, id: uid('str'), pts: sub, bbox: computeStrokeBbox(sub, s.size + 6) });
+          // Invalidate _cachedPath so fountain & brush strokes rebuild their sliced Path2D silhouette
+          nextStrokes.push({ ...s, id: uid('str'), pts: sub, bbox: computeStrokeBbox(sub, s.size + 6), _cachedPath: null });
         }
       }
 
@@ -2750,8 +2878,8 @@
       if (laserRaf) return;
       const tick = () => {
         const now = performance.now();
-        const stayMs = state.toolSettings.laser.stayMs ?? 800;
-        if (!activeLaserStroke && (now - laserLastActivity) >= stayMs + 440) {
+        const stayMs = state.toolSettings.laser.stayMs ?? 1000;
+        if (!activeLaserStroke && (now - laserLastActivity) >= stayMs + 300) {
           laserStrokes = [];
           laserRaf = null;
           renderActive();
@@ -2850,6 +2978,7 @@
           s.pts[i + 1] += dy;
         }
         s.bbox = computeStrokeBbox(s.pts, s.size + 6);
+        s._cachedPath = null;
       }
     }
 
@@ -2873,17 +3002,13 @@
       const botRight = worldToScreen(bbox.x2, bbox.y2);
 
       bar.innerHTML = `
-        <button type="button" class="btn-press rounded-lg px-2 py-1 hover:bg-[var(--bg-hover)]" onclick="duplicateSelected()">Copy</button>
-        <button type="button" class="btn-press rounded-lg px-2 py-1 hover:bg-[var(--bg-hover)]" onclick="recolorSelected('#254ef5')" title="Blue"><span class="block h-3 w-3 rounded-full" style="background:#254ef5;"></span></button>
-        <button type="button" class="btn-press rounded-lg px-2 py-1 hover:bg-[var(--bg-hover)]" onclick="recolorSelected('#c92a2a')" title="Red"><span class="block h-3 w-3 rounded-full" style="background:#c92a2a;"></span></button>
-        <button type="button" class="btn-press rounded-lg px-2 py-1 hover:bg-[var(--bg-hover)]" onclick="recolorSelected('#197352')" title="Green"><span class="block h-3 w-3 rounded-full" style="background:#197352;"></span></button>
-        ${activeDoc.type !== 'board' ? `<button type="button" class="btn-press rounded-lg px-2 py-1 hover:bg-[var(--bg-hover)]" onclick="sendSelectedToNextPage()">Next Pg ↗</button>` : ''}
+        <button type="button" class="btn-press rounded-lg px-2.5 py-1 hover:bg-[var(--bg-hover)]" onclick="duplicateSelected()">Copy</button>
         <div class="mx-0.5 h-4 w-px" style="background: var(--border-alpha);"></div>
-        <button type="button" class="btn-press rounded-lg px-2 py-1 font-semibold hover:bg-[var(--danger-soft)]" style="color: var(--danger);" onclick="deleteSelected()">Delete</button>`;
+        <button type="button" class="btn-press rounded-lg px-2.5 py-1 font-semibold hover:bg-[var(--danger-soft)]" style="color: var(--danger);" onclick="deleteSelected()">Delete</button>`;
 
       bar.classList.remove('hidden');
       bar.classList.add('flex');
-      const bw = bar.offsetWidth || 260;
+      const bw = bar.offsetWidth || 132;
       const bh = bar.offsetHeight || 36;
       const toolbarTopOffset = state.toolbarDock === 'top' ? 68 : 12;
       const toolbarBotOffset = state.toolbarDock === 'bottom' ? 68 : 12;
@@ -2910,7 +3035,7 @@
           pts[i + 1] = s.pts[i + 1] + 22;
           for (let k = 2; k < PT_STRIDE; k++) pts[i + k] = s.pts[i + k];
         }
-        const copy = { ...s, id: uid('str'), pts, bbox: computeStrokeBbox(pts, s.size + 6) };
+        const copy = { ...s, id: uid('str'), pts, bbox: computeStrokeBbox(pts, s.size + 6), _cachedPath: null };
         pg.strokes.push(copy);
         nextIds.add(copy.id);
       });
@@ -2966,7 +3091,7 @@
       if (!pg) return null;
       return {
         pageIndex: state.activePageIndex,
-        strokes: pg.strokes.map((s) => ({ ...s, pts: new Float32Array(s.pts), bbox: { ...s.bbox } })),
+        strokes: pg.strokes.map((s) => ({ ...s, pts: new Float32Array(s.pts), bbox: { ...s.bbox }, _cachedPath: null })),
       };
     }
 
@@ -3041,7 +3166,7 @@
         const s = cw / PAGE_W;
         ctx.scale(s, s);
         if (isPdfPg) {
-          drawPdfPageBackground(ctx, doc, pg, PAGE_W, PAGE_H, () => renderDocThumbnailCanvas(doc, pageIdx, cv), true);
+          drawPdfPageBackground(ctx, doc, pg, PAGE_W, PAGE_H, () => renderDocThumbnailCanvas(doc, pageIdx, cv), false);
         } else {
           drawTemplate(ctx, pg.template, PAGE_W, PAGE_H, darkPaper);
         }
@@ -3083,21 +3208,44 @@
       return chain;
     }
 
-    function countFolderDirectItems(folderId) {
-      const docCount = state.docs.filter((d) => !d.trashed && d.folderId === folderId).length;
-      const subCount = state.folders.filter((f) => (f.parentId || null) === folderId).length;
-      return docCount + subCount;
+    function buildFlatFolderList(parentId = null, depth = 0, visited = new Set()) {
+      const result = [];
+      const kids = state.folders
+        .filter((f) => (f.parentId || null) === (parentId || null) && !visited.has(f.id))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      for (const f of kids) {
+        visited.add(f.id);
+        result.push({ folder: f, depth });
+        result.push(...buildFlatFolderList(f.id, depth + 1, visited));
+      }
+      return result;
     }
 
-    function buildFlatFolderList(parentId = null, depth = 0, excludeId = null, out = []) {
-      const kids = state.folders
-        .filter((f) => (f.parentId || null) === parentId && f.id !== excludeId)
-        .sort((a, b) => a.name.localeCompare(b.name));
-      for (const k of kids) {
-        out.push({ folder: k, depth });
-        buildFlatFolderList(k.id, depth + 1, excludeId, out);
+    function countFolderDirectItems(folderId) {
+      const docs = state.docs.filter((d) => !d.trashed && d.folderId === folderId).length;
+      const subs = state.folders.filter((f) => f.parentId === folderId).length;
+      return docs + subs;
+    }
+
+    function isLibrarySidebarCollapsed() {
+      const sb = document.getElementById('library-sidebar');
+      if (!sb) return false;
+      return window.innerWidth >= 768 && sb.classList.contains('hidden');
+    }
+
+    function updateLibraryGridColumns() {
+      const collapsed = isLibrarySidebarCollapsed();
+      const wrap = document.getElementById('library-content');
+      if (wrap) {
+        wrap.classList.toggle('max-w-[1280px]', collapsed);
+        wrap.classList.toggle('max-w-[1120px]', !collapsed);
       }
-      return out;
+      const fg = document.getElementById('lib-folder-grid');
+      if (fg) fg.className = collapsed ? 'grid grid-cols-5 gap-x-2 gap-y-4 sm:gap-x-4' : 'grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-4';
+      const dg = document.getElementById('lib-doc-grid');
+      if (dg) dg.className = collapsed ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-4' : 'grid grid-cols-2 gap-3.5 sm:grid-cols-3';
+      const mg = document.getElementById('lib-mixed-grid');
+      if (mg) mg.className = collapsed ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-4' : 'grid grid-cols-2 gap-3.5 sm:grid-cols-3';
     }
 
     function toggleSidebar(forceOpen) {
@@ -3111,10 +3259,12 @@
         bk.classList.toggle('hidden', !open);
       } else {
         sb.classList.toggle('hidden');
+        updateLibraryGridColumns();
       }
     }
 
     function setLibraryFilter(f) {
+      if (state.libraryFilter !== f) shouldAnimateLibraryCards = true;
       state.libraryFilter = f;
       if (window.innerWidth < 768) toggleSidebar(false);
       renderLibrary();
@@ -3203,7 +3353,7 @@
         return `
           <button type="button" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" class="flex w-full items-center justify-between rounded-[10px] py-2 pr-2.5 text-[13px] font-medium transition-colors hover:bg-[var(--bg-hover)]" style="padding-left: ${10 + Math.min(depth, 4) * 14}px; ${active ? 'background: var(--accent-soft); color: var(--accent);' : 'color: var(--text-secondary);'}" onclick="setLibraryFilter('folder:${f.id}')">
             <span class="flex min-w-0 items-center gap-2 truncate">
-              <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: ${f.color};"></span>
+              <span data-sidebar-folder-dot="${f.id}" class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: ${f.color};"></span>
               <span class="truncate">${escapeHtml(f.name)}</span>
             </span>
             <span class="font-mono-num text-[11px] opacity-75">${count}</span>
@@ -3264,6 +3414,10 @@
       const visibleFolders = showFolders
         ? state.folders.filter((f) => (f.parentId || null) === (curFolderId || null)).sort((a, b) => a.name.localeCompare(b.name) * (sort === 'title' ? dirMult : 1))
         : [];
+      const doAnim = shouldAnimateLibraryCards;
+      shouldAnimateLibraryCards = false;
+      const animCls = doAnim ? 'card-stagger' : '';
+      const animStyle = (i) => (doAnim ? `animation-delay: ${Math.min(i * 22, 180)}ms;` : '');
 
       if (!items.length && !visibleFolders.length) {
         container.innerHTML = `
@@ -3275,32 +3429,43 @@
         return;
       }
 
-      const folderSvg = (color) => `
-        <svg viewBox="0 0 116 88" class="h-full w-full transition-transform duration-150" style="filter: drop-shadow(0 5px 12px rgba(15,23,42,0.12));" aria-hidden="true">
-          <path d="M6 20C6 13.37 11.37 8 18 8H54C57.6 8 60.8 9.6 63.1 12.3L66.8 16.6C67.9 17.8 69.5 18.4 71.2 18.4H98C104.63 18.4 110 23.77 110 30.4V70C110 76.63 104.63 82 98 82H18C11.37 82 6 76.63 6 70V20Z" fill="${hexToRgba(color, 0.86)}"/>
-          <rect x="14" y="29" width="88" height="8" rx="4" fill="#ffffff" fill-opacity="0.26"/>
-          <rect x="6" y="33" width="104" height="49" rx="11" fill="${color}"/>
-          <rect x="6" y="33" width="104" height="2" rx="1" fill="#ffffff" fill-opacity="0.30"/>
-        </svg>`;
-
-      // macOS window-control buttons embedded in the protruding tab (Red close, Yellow color board, Green rename)
-      const macTabControls = (folderId) => `
-        <div class="absolute left-[9.5%] top-[14%] z-10 flex items-center gap-[5px]" onclick="event.stopPropagation()">
-          <button type="button" class="mac-dot" style="background:#ff5f57;" onclick="deleteFolderWithUndo('${folderId}')" title="Delete folder" aria-label="Delete folder">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
-          </button>
-          <button type="button" class="mac-dot" style="background:#febc2e;" onclick="openFolderColorPopover('${folderId}', this)" title="Folder color" aria-label="Change folder color">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5a4.5 4.5 0 1 0 0 9 .9.9 0 0 0 .9-.9c0-.5-.4-.8-.4-1.2 0-.5.4-.9.9-.9h1.2a2 2 0 0 0 2-2A4.1 4.1 0 0 0 6 1.5z"/></svg>
-          </button>
-          <button type="button" class="mac-dot" style="background:#28c840;" onclick="promptRenameFolder('${folderId}')" title="Rename folder" aria-label="Rename folder">
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h2.1l5.6-5.6-2.1-2.1L2 7.9V10z"/></svg>
-          </button>
-        </div>`;
+      // Classic layered 3D macOS folder with slanted right tab slope snugly hugging the 3 traffic-light dots
+      const renderMacFolderShape = (f) => {
+        const backTop = shadeHex(f.color, -6);
+        const backBottom = shadeHex(f.color, -22);
+        const frontTop = shadeHex(f.color, 12);
+        const frontBottom = shadeHex(f.color, -14);
+        return `
+          <div class="lib-thumb-focus relative flex aspect-[116/90] w-full max-w-[152px] flex-col" style="filter: drop-shadow(0 7px 14px rgba(15,23,42,0.16)) drop-shadow(0 2px 4px rgba(15,23,42,0.08));">
+            <div class="relative z-10 flex items-end">
+              <div data-folder-tab="${f.id}" class="relative inline-flex h-[22px] shrink-0 items-center gap-[4.5px] rounded-tl-[10px] pl-[7.5px] pr-[2.5px]" style="background: ${backTop}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);" onclick="event.stopPropagation()">
+                <button type="button" class="mac-dot !h-[10.5px] !w-[10.5px]" style="background:#ff5f57;" onclick="deleteFolderWithUndo('${f.id}')" title="Delete folder" aria-label="Delete folder">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+                </button>
+                <button type="button" class="mac-dot !h-[10.5px] !w-[10.5px]" style="background:#febc2e;" onclick="openFolderColorPopover('${f.id}', this)" title="Folder color" aria-label="Change folder color">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5a4.5 4.5 0 1 0 0 9 .9.9 0 0 0 .9-.9c0-.5-.4-.8-.4-1.2 0-.5.4-.9.9-.9h1.2a2 2 0 0 0 2-2A4.1 4.1 0 0 0 6 1.5z"/></svg>
+                </button>
+                <button type="button" class="mac-dot !h-[10.5px] !w-[10.5px]" style="background:#28c840;" onclick="promptRenameFolder('${f.id}')" title="Rename folder" aria-label="Rename folder">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h2.1l5.6-5.6-2.1-2.1L2 7.9V10z"/></svg>
+                </button>
+              </div>
+              <svg viewBox="0 0 22 22" class="-ml-[0.5px] block h-[22px] w-[22px] shrink-0" aria-hidden="true">
+                <path data-folder-fillet="${f.id}" d="M0 0 L2.5 0 C6.2 0 8.2 2 10.6 7 L14.6 15 C16.5 19 18.5 22 22 22 L0 22 Z" fill="${backTop}"/>
+                <path d="M0 0.5 L2.5 0.5 C6 0.5 8 2.2 10.4 7 L14.4 15 C16.4 19 18.2 21.5 21.5 21.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+              </svg>
+            </div>
+            <div data-folder-body-back="${f.id}" class="relative -mt-[1px] w-full flex-1 rounded-b-[12px] rounded-tr-[11px]" style="background: linear-gradient(180deg, ${backTop} 0%, ${backBottom} 100%);">
+              <div class="absolute inset-x-[9%] top-[3px] h-[12px] rounded-t-[4px]" style="background: rgba(255,255,255,0.72); box-shadow: 0 1px 2px rgba(15,23,42,0.10);"></div>
+              <div class="absolute inset-x-[6%] top-[6px] h-[14px] rounded-t-[5px]" style="background: rgba(255,255,255,0.94); box-shadow: 0 1px 3px rgba(15,23,42,0.12);"></div>
+              <div data-folder-body="${f.id}" class="absolute inset-x-0 bottom-0 top-[9px] rounded-[11px]" style="background: linear-gradient(180deg, ${frontTop} 0%, ${f.color} 32%, ${frontBottom} 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -2px 0 rgba(0,0,0,0.16), 0 -1px 3px rgba(15,23,42,0.12);"></div>
+            </div>
+          </div>`;
+      };
 
       if (state.libraryViewMode === 'list') {
         const arrow = (key) => (state.librarySort === key ? (state.librarySortDir === 'asc' ? ' ↑' : ' ↓') : '');
         const headerRow = `
-          <div class="grid grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 border-b px-4 py-2 text-[11px] font-semibold uppercase tracking-wider" style="border-color: var(--border-alpha); color: var(--text-muted);">
+          <div class="grid grid-cols-[minmax(0,1fr)_88px_72px] items-center gap-2 border-b px-4 py-2 text-[11px] font-semibold uppercase tracking-wider sm:grid-cols-[minmax(0,1fr)_110px_100px_76px]" style="border-color: var(--border-alpha); color: var(--text-muted);">
             <button type="button" class="flex items-center gap-1 text-left hover:text-[var(--text-primary)]" onclick="toggleSortColumn('title')">Name${arrow('title')}</button>
             <span class="hidden sm:block">Location</span>
             <button type="button" class="flex items-center gap-1 text-left hover:text-[var(--text-primary)]" onclick="toggleSortColumn('updated')">Modified${arrow('updated')}</button>
@@ -3311,9 +3476,9 @@
           const cnt = countFolderDirectItems(f.id);
           const parentObj = f.parentId ? state.folders.find((x) => x.id === f.parentId) : null;
           return `
-            <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" class="card-stagger group grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
+            <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" class="${animCls} group grid cursor-pointer grid-cols-[minmax(0,1fr)_88px_72px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)] sm:grid-cols-[minmax(0,1fr)_110px_100px_76px]" style="${animStyle(i)}" onclick="setLibraryFilter('folder:${f.id}')">
               <div class="flex min-w-0 items-center gap-3">
-                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="color: ${f.color};">${ICONS.folder}</div>
+                <div data-folder-list-icon="${f.id}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="color: ${f.color};">${ICONS.folder}</div>
                 <div class="truncate text-[13.5px] font-semibold">${escapeHtml(f.name)}</div>
               </div>
               <div class="hidden truncate text-[12px] sm:block" style="color: var(--text-muted);">${parentObj ? escapeHtml(parentObj.name) : 'All Notes'}</div>
@@ -3329,7 +3494,7 @@
         const makeDocRow = (d, i) => {
           const fObj = state.folders.find((fl) => fl.id === d.folderId);
           return `
-            <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" class="card-stagger grid cursor-pointer grid-cols-[minmax(0,1fr)_110px_100px_76px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="openDoc('${d.id}')">
+            <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDoc('${d.id}');}" class="${animCls} grid cursor-pointer grid-cols-[minmax(0,1fr)_88px_72px] items-center gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)] sm:grid-cols-[minmax(0,1fr)_110px_100px_76px]" style="${animStyle(i)}" onclick="openDoc('${d.id}')">
               <div class="flex min-w-0 items-center gap-3">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style="background: var(--bg-subtle); color: ${d.type === 'board' ? '#197352' : 'var(--accent)'};">
                   ${d.type === 'board'
@@ -3341,41 +3506,42 @@
               <div class="hidden truncate text-[12px] sm:block" style="color: var(--text-muted);">${fObj ? escapeHtml(fObj.name) : 'All Notes'}</div>
               <div class="font-mono-num text-[12px]" style="color: var(--text-muted);">${formatRelTime(d.updatedAt)}</div>
               <div class="flex shrink-0 items-center justify-end gap-1" onclick="event.stopPropagation()">
-                <button type="button" class="btn-press rounded-md p-1 text-[13px]" style="color: ${d.starred ? '#f59e0b' : 'var(--text-muted)'};" onclick="toggleStar('${d.id}')" title="Favorite">★</button>
-                <button type="button" class="btn-press rounded-md px-1.5 py-0.5 text-[12px] hover:bg-[var(--bg-hover)]" style="color: var(--text-muted);" onclick="openDocActions('${d.id}')" aria-label="Document options">•••</button>
+                <button type="button" class="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" style="color: ${d.starred ? '#f59e0b' : 'var(--text-muted)'};" onclick="toggleStar('${d.id}')" title="Favorite">★</button>
+                <button type="button" class="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" style="color: var(--text-muted);" onclick="openDocActions('${d.id}')" title="Options" aria-label="Document options">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
             </div>`;
         };
 
-        const rowsHtml = state.foldersOnTop
-          ? visibleFolders.map((f, i) => makeFolderRow(f, i)).join('') + items.map((d, i) => makeDocRow(d, i + visibleFolders.length)).join('')
-          : [...visibleFolders.map((f) => ({ kind: 'folder', key: f.name, data: f })), ...items.map((d) => ({ kind: 'doc', key: d.title, data: d }))]
-              .sort((a, b) => a.key.localeCompare(b.key) * dirMult)
-              .map((e, i) => (e.kind === 'folder' ? makeFolderRow(e.data, i) : makeDocRow(e.data, i))).join('');
-
-        container.innerHTML = `<div class="divide-y overflow-hidden rounded-[12px]" style="border: 1px solid var(--border-alpha); background: var(--bg-surface);">${headerRow}${rowsHtml}</div>`;
+        let rowsHtml = '';
+        if (state.foldersOnTop) {
+          rowsHtml = [
+            ...visibleFolders.map((f, i) => makeFolderRow(f, i)),
+            ...items.map((d, i) => makeDocRow(d, i + visibleFolders.length)),
+          ].join('');
+        } else {
+          const mixed = [
+            ...visibleFolders.map((f) => ({ kind: 'folder', key: f.name, data: f })),
+            ...items.map((d) => ({ kind: 'doc', key: d.title, data: d })),
+          ];
+          mixed.sort((a, b) => a.key.localeCompare(b.key) * dirMult);
+          rowsHtml = mixed.map((e, i) => (e.kind === 'folder' ? makeFolderRow(e.data, i) : makeDocRow(e.data, i))).join('');
+        }
+        container.innerHTML = `<div class="overflow-hidden rounded-[16px] border" style="background: var(--bg-surface); border-color: var(--border-alpha);">${headerRow}<div class="divide-y" style="border-color: var(--border-alpha);">${rowsHtml}</div></div>`;
         return;
       }
 
-      // BORDERLESS FOLDERS (strictly 4 per row, macOS traffic-light tab controls)
-      const makeFolderCard = (f, i) => {
-        const cnt = countFolderDirectItems(f.id);
-        return `
-          <div role="button" tabindex="0" draggable="true" data-folder-card="${f.id}" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setLibraryFilter('folder:${f.id}');}" class="lib-item-btn card-stagger group relative flex cursor-pointer flex-col items-center px-0.5 py-1.5" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="setLibraryFilter('folder:${f.id}')">
-            <div class="lib-thumb-focus relative aspect-[116/88] w-full max-w-[144px] rounded-[12px]">
-              ${folderSvg(f.color)}
-              ${macTabControls(f.id)}
-            </div>
-            <div class="mt-1.5 w-full max-w-[148px] text-center">
-              <h2 class="truncate text-[12.5px] font-semibold leading-snug">${escapeHtml(f.name)}</h2>
-              <p class="font-mono-num text-[10.5px]" style="color: var(--text-muted);">${cnt} item${cnt === 1 ? '' : 's'}</p>
-            </div>
-          </div>`;
-      };
+      // BORDERLESS FOLDERS (div role="button" avoids invalid nested <button> parsing that splits folders into shards)
+      const makeFolderCard = (f, i) => `
+        <div role="button" tabindex="0" draggable="true" ondragstart="onFolderDragStart(event, '${f.id}')" ondragend="onDocDragEnd()" ondragover="onFolderDragOver(event, '${f.id}')" ondragleave="onFolderDragLeave(event)" ondrop="onFolderDrop(event, '${f.id}')" onkeydown="if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();setLibraryFilter('folder:${f.id}');}" class="lib-item-btn ${animCls} group flex w-full cursor-pointer flex-col items-center rounded-[14px] px-1.5 py-2" style="${animStyle(i)}" onclick="setLibraryFilter('folder:${f.id}')">
+          ${renderMacFolderShape(f)}
+          <span class="mt-2 w-full truncate text-center text-[12.5px] font-semibold leading-snug" style="color: var(--text-primary);">${escapeHtml(f.name)}</span>
+        </div>`;
 
       // STUDIO CARD BUTTONS for Notes & Boards (uniform 5:4 recessed mat, zero page/board tags)
       const makeDocCard = (d, i) => `
-        <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDoc('${d.id}');}" class="lib-card-btn card-stagger group flex cursor-pointer flex-col p-2" style="animation-delay: ${Math.min(i * 25, 250)}ms;" onclick="openDoc('${d.id}')">
+        <div role="button" tabindex="0" draggable="true" ondragstart="onDocDragStart(event, '${d.id}')" ondragend="onDocDragEnd()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDoc('${d.id}');}" class="lib-card-btn ${animCls} group flex cursor-pointer flex-col p-2" style="${animStyle(i)}" onclick="openDoc('${d.id}')">
           <div class="lib-card-mat relative flex aspect-[5/4] w-full items-center justify-center overflow-hidden p-2.5">
             <canvas data-thumb-doc="${d.id}" width="${d.type === 'board' ? 400 : 270}" height="${d.type === 'board' ? 250 : 360}" class="block rounded-[7px] ${d.type === 'board' ? 'h-auto max-h-full w-full' : 'h-full w-auto max-w-full'}" style="aspect-ratio: ${d.type === 'board' ? '16 / 10' : '3 / 4'}; box-shadow: var(--shadow-sheet); background: ${isDarkPaperActive() ? '#1d1f26' : '#fdfcf9'};"></canvas>
             <button type="button" class="btn-press absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-sm transition-opacity ${d.starred ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}" style="background: rgba(255,255,255,0.92); color: ${d.starred ? '#f59e0b' : '#64748b'}; box-shadow: 0 2px 6px rgba(15,23,42,0.14);" onclick="event.stopPropagation(); toggleStar('${d.id}')" title="Favorite">★</button>
@@ -3383,29 +3549,37 @@
           <div class="mt-2 flex w-full items-center justify-between gap-1.5 px-1 pb-0.5">
             <div class="min-w-0 flex-1 text-left">
               <h2 class="truncate text-[13px] font-semibold leading-snug">${escapeHtml(d.title)}</h2>
-              <p class="font-mono-num mt-0.5 text-[11px]" style="color: var(--text-muted);">${formatRelTime(d.updatedAt)}</p>
+              <div class="font-mono-num truncate text-[11px]" style="color: var(--text-muted);">${formatRelTime(d.updatedAt)}</div>
             </div>
-            <button type="button" class="btn-press shrink-0 rounded-md px-1 py-0.5 text-[12px] opacity-65 hover:bg-[var(--bg-hover)] hover:opacity-100" style="color: var(--text-muted);" onclick="event.stopPropagation(); openDocActions('${d.id}')" aria-label="Document options">•••</button>
+            <button type="button" class="btn-press flex h-7 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" style="color: var(--text-muted);" onclick="event.stopPropagation(); openDocActions('${d.id}')" title="Options" aria-label="Document options">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+            </button>
           </div>
         </div>`;
+
+      const collapsed = isLibrarySidebarCollapsed();
+      const folderGridCls = collapsed ? 'grid grid-cols-5 gap-x-2 gap-y-4 sm:gap-x-4' : 'grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-4';
+      const docGridCls = collapsed ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-4' : 'grid grid-cols-2 gap-3.5 sm:grid-cols-3';
+      container.classList.toggle('max-w-[1280px]', collapsed);
+      container.classList.toggle('max-w-[1120px]', !collapsed);
 
       if (state.foldersOnTop && visibleFolders.length > 0) {
         container.innerHTML = `
           <div class="space-y-6">
             <section>
               <div class="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Folders</div>
-              <div class="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-x-4">${visibleFolders.map(makeFolderCard).join('')}</div>
+              <div id="lib-folder-grid" class="${folderGridCls}">${visibleFolders.map(makeFolderCard).join('')}</div>
             </section>
             ${items.length ? `
               <section>
                 <div class="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Files</div>
-                <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">${items.map((d, i) => makeDocCard(d, i + visibleFolders.length)).join('')}</div>
+                <div id="lib-doc-grid" class="${docGridCls}">${items.map((d, i) => makeDocCard(d, i + visibleFolders.length)).join('')}</div>
               </section>` : ''}
           </div>`;
       } else {
         const mixed = [...visibleFolders.map((f) => ({ kind: 'folder', key: f.name, data: f })), ...items.map((d) => ({ kind: 'doc', key: d.title, data: d }))];
         if (!state.foldersOnTop) mixed.sort((a, b) => a.key.localeCompare(b.key) * dirMult);
-        container.innerHTML = `<div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">${mixed.map((e, i) => (e.kind === 'folder' ? makeFolderCard(e.data, i) : makeDocCard(e.data, i))).join('')}</div>`;
+        container.innerHTML = `<div id="lib-mixed-grid" class="${docGridCls}">${mixed.map((e, i) => (e.kind === 'folder' ? makeFolderCard(e.data, i) : makeDocCard(e.data, i))).join('')}</div>`;
       }
 
       container.querySelectorAll('canvas[data-thumb-doc]').forEach((cv) => {
@@ -3705,13 +3879,23 @@
         </div>`;
     }
 
+    // Update ONLY the target folder's colors in place (zero library re-render, zero card vibration!)
     function applyFolderColorLive(folderId, hex) {
       const f = state.folders.find((x) => x.id === folderId);
       if (!f) return;
       f.color = hex;
+      const backTop = shadeHex(hex, -6);
+      const backBottom = shadeHex(hex, -22);
+      const frontTop = shadeHex(hex, 12);
+      const frontBottom = shadeHex(hex, -14);
+      document.querySelectorAll(`[data-folder-tab="${folderId}"]`).forEach((el) => { el.style.background = backTop; });
+      document.querySelectorAll(`[data-folder-fillet="${folderId}"]`).forEach((el) => { el.setAttribute('fill', backTop); });
+      document.querySelectorAll(`[data-folder-body-back="${folderId}"]`).forEach((el) => { el.style.background = `linear-gradient(180deg, ${backTop} 0%, ${backBottom} 100%)`; });
+      document.querySelectorAll(`[data-folder-body="${folderId}"]`).forEach((el) => { el.style.background = `linear-gradient(180deg, ${frontTop} 0%, ${hex} 32%, ${frontBottom} 100%)`; });
+      document.querySelectorAll(`[data-sidebar-folder-dot="${folderId}"]`).forEach((el) => { el.style.background = hex; });
+      document.querySelectorAll(`[data-folder-list-icon="${folderId}"]`).forEach((el) => { el.style.color = hex; });
       scheduleSave();
-      renderLibrary();
-      // Keep the color popover OPEN for easy re-choosing until the user presses margins
+      // Keep color popover OPEN for easy re-choosing until the user presses margins
       renderFolderColorPopoverContent();
     }
 
@@ -3869,25 +4053,160 @@
     }
 
     /* =========================================================================
-       13. EDITOR NAVIGATION, TABS, SPLIT VIEW & PAGE LAYOUT PILL
+       13. EDITOR NAVIGATION, NOTE DRIVE, TABS, SPLIT VIEW & PAGE LAYOUT PILL
        ========================================================================= */
+    function renderSlantedDriveFolderIcon(color) {
+      const backTop = shadeHex(color, -6);
+      const backBottom = shadeHex(color, -22);
+      const frontTop = shadeHex(color, 12);
+      const frontBottom = shadeHex(color, -14);
+      return `
+        <div class="relative flex aspect-[116/90] w-[72px] flex-col" style="filter: drop-shadow(0 4px 8px rgba(15,23,42,0.14));">
+          <div class="relative z-10 flex items-end">
+            <div class="h-[11px] w-[24px] rounded-tl-[5px]" style="background: ${backTop}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"></div>
+            <svg viewBox="0 0 22 22" class="-ml-[0.5px] block h-[11px] w-[11px] shrink-0" aria-hidden="true">
+              <path d="M0 0 L2.5 0 C6.2 0 8.2 2 10.6 7 L14.6 15 C16.5 19 18.5 22 22 22 L0 22 Z" fill="${backTop}"/>
+            </svg>
+          </div>
+          <div class="relative -mt-[0.5px] w-full flex-1 rounded-b-[7px] rounded-tr-[6px]" style="background: linear-gradient(180deg, ${backTop} 0%, ${backBottom} 100%);">
+            <div class="absolute inset-x-[9%] top-[2px] h-[7px] rounded-t-[3px]" style="background: rgba(255,255,255,0.88);"></div>
+            <div class="absolute inset-x-0 bottom-0 top-[5px] rounded-[7px]" style="background: linear-gradient(180deg, ${frontTop} 0%, ${color} 34%, ${frontBottom} 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1.5px 0 rgba(0,0,0,0.16);"></div>
+          </div>
+        </div>`;
+    }
+
+    function openNoteDriveModal(folderId = null) {
+      closeAllPopovers();
+      noteDriveFolderId = folderId || null;
+      openModal('<div id="note-drive-body" class="flex max-h-[72dvh] flex-col"></div>', null, 'max-w-[640px]');
+      renderNoteDriveContent();
+    }
+
+    function navigateNoteDrive(folderId) {
+      noteDriveFolderId = folderId || null;
+      renderNoteDriveContent();
+    }
+
+    function createDocFromNoteDrive(type) {
+      const targetFolder = noteDriveFolderId || null;
+      closeModal(false);
+      const defaultTitle = type === 'board' ? 'Untitled Board' : 'Untitled Note';
+      const doc = hydrateDoc({
+        id: uid('doc'),
+        title: defaultTitle,
+        type,
+        folderId: targetFolder,
+        updatedAt: Date.now(),
+        pages: [{ id: uid('pg'), template: type === 'board' ? 'dot' : 'blank', strokes: [], items: [] }],
+      });
+      state.docs.unshift(doc);
+      scheduleSave();
+      openDoc(doc.id);
+      promptRenameDoc(doc.id);
+    }
+
+    function uploadFromNoteDrive() {
+      pendingUploadFolderId = noteDriveFolderId || null;
+      closeModal(false);
+      document.getElementById('file-upload-input').click();
+    }
+
+    function renderNoteDriveContent() {
+      const body = document.getElementById('note-drive-body');
+      if (!body) return;
+      const curId = noteDriveFolderId || null;
+      const crumbs = curId ? getFolderBreadcrumbs(curId) : [];
+      const folders = state.folders
+        .filter((f) => (f.parentId || null) === curId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const docs = state.docs
+        .filter((d) => !d.trashed && (d.folderId || null) === curId)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const crumbsHtml = [
+        `<button type="button" class="shrink-0 rounded px-1 font-semibold hover:bg-[var(--bg-hover)] ${curId ? 'opacity-65' : ''}" onclick="navigateNoteDrive(null)">Note Drive</button>`,
+        ...crumbs.map((c, idx) => idx === crumbs.length - 1
+          ? `<span class="opacity-40">›</span><span class="truncate font-semibold">${escapeHtml(c.name)}</span>`
+          : `<span class="opacity-40">›</span><button type="button" class="shrink-0 rounded px-1 font-medium opacity-65 hover:bg-[var(--bg-hover)] hover:opacity-100" onclick="navigateNoteDrive('${c.id}')">${escapeHtml(c.name)}</button>`),
+      ].join('');
+
+      body.innerHTML = `
+        <div class="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b pb-2.5" style="border-color: var(--border-alpha);">
+          <div class="flex min-w-0 items-center gap-1 text-[14px]">${crumbsHtml}</div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="button" class="btn-press rounded-[9px] border px-2.5 py-1 text-[12px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-alpha); background: var(--bg-subtle); color: var(--text-primary);" onclick="createDocFromNoteDrive('paged')">+ Note</button>
+            <button type="button" class="btn-press rounded-[9px] border px-2.5 py-1 text-[12px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-alpha); background: var(--bg-subtle); color: var(--text-primary);" onclick="createDocFromNoteDrive('board')">+ Board</button>
+            <button type="button" class="btn-press rounded-[9px] border px-2.5 py-1 text-[12px] font-semibold hover:bg-[var(--bg-hover)]" style="border-color: var(--border-alpha); background: var(--bg-subtle); color: var(--text-secondary);" onclick="uploadFromNoteDrive()">Upload</button>
+          </div>
+        </div>
+        <div class="thin-scroll min-h-[200px] flex-1 overflow-y-auto pr-0.5">
+          ${(!folders.length && !docs.length) ? `
+            <div class="flex h-48 flex-col items-center justify-center rounded-[14px] border border-dashed text-center" style="border-color: var(--border-strong); color: var(--text-muted);">
+              <div class="text-[13.5px] font-semibold" style="color: var(--text-secondary);">No items in this folder</div>
+              <p class="mt-1 text-[12px]">Create a note, board, or upload a PDF/image above.</p>
+            </div>` : `
+            <div class="space-y-4">
+              ${folders.length ? `
+                <div>
+                  <div class="mb-2 text-[10.5px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Folders</div>
+                  <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                    ${folders.map((f) => `
+                      <button type="button" class="lib-item-btn flex flex-col items-center rounded-[12px] px-1.5 py-2 hover:bg-[var(--bg-hover)]" onclick="navigateNoteDrive('${f.id}')">
+                        ${renderSlantedDriveFolderIcon(f.color)}
+                        <span class="mt-1.5 w-full truncate text-center text-[12px] font-semibold">${escapeHtml(f.name)}</span>
+                      </button>`).join('')}
+                  </div>
+                </div>` : ''}
+              ${docs.length ? `
+                <div>
+                  <div class="mb-2 text-[10.5px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Files</div>
+                  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    ${docs.map((d) => {
+                      const isOpen = state.openTabIds.includes(d.id);
+                      return `
+                        <button type="button" class="lib-card-btn flex flex-col p-2 text-left" onclick="closeModal(false); openDoc('${d.id}');">
+                          <div class="lib-card-mat relative flex aspect-[5/4] w-full items-center justify-center overflow-hidden p-2">
+                            <canvas data-drive-thumb="${d.id}" width="${d.type === 'board' ? 280 : 180}" height="${d.type === 'board' ? 175 : 240}" class="block rounded-[5px] ${d.type === 'board' ? 'h-auto max-h-full w-full' : 'h-full w-auto max-w-full'}" style="aspect-ratio: ${d.type === 'board' ? '16 / 10' : '3 / 4'}; box-shadow: var(--shadow-sheet); background: ${isDarkPaperActive() ? '#1d1f26' : '#fdfcf9'};"></canvas>
+                            ${isOpen ? `<span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full" style="background: var(--accent);" title="Open in tab"></span>` : ''}
+                          </div>
+                          <div class="mt-1.5 min-w-0 px-0.5">
+                            <div class="truncate text-[12.5px] font-semibold leading-snug">${escapeHtml(d.title)}</div>
+                            <div class="font-mono-num truncate text-[10.5px]" style="color: var(--text-muted);">${formatRelTime(d.updatedAt)}</div>
+                          </div>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                </div>` : ''}
+            </div>`}
+        </div>`;
+
+      body.querySelectorAll('canvas[data-drive-thumb]').forEach((cv) => {
+        const doc = state.docs.find((d) => d.id === cv.dataset.driveThumb);
+        if (doc) renderDocThumbnailCanvas(doc, 0, cv);
+      });
+    }
+
     function openDoc(docId) {
       const doc = state.docs.find((d) => d.id === docId && !d.trashed);
       if (!doc) return;
-      activeDoc = doc;
+      closeAllPopovers();
+      closeQDonut();
       state.activeDocId = doc.id;
+      activeDoc = doc;
       state.activePageIndex = 0;
-      state.view = 'editor';
       state.undoStack = [];
       state.redoStack = [];
       clearSelection(true);
       if (!state.openTabIds.includes(doc.id)) state.openTabIds.push(doc.id);
 
+      state.view = 'editor';
       document.getElementById('library-view').classList.add('hidden');
       const ev = document.getElementById('editor-view');
       ev.classList.remove('hidden');
       ev.classList.add('flex');
-      document.getElementById('editor-title-input').value = doc.title;
+
+      const titleInp = document.getElementById('editor-title-input');
+      if (titleInp) titleInp.value = doc.title;
       syncTitleMirror();
 
       updateHandModeBtn();
@@ -3896,6 +4215,7 @@
       renderTabs();
       renderToolbar();
       renderPageLayoutControl();
+      if (state.splitOpen) renderSplitPane();
       requestAnimationFrame(() => {
         resizeCanvases();
         fitView(true);
@@ -4236,27 +4556,34 @@
       if (!anchor || !bar) return;
 
       const isVertical = state.toolbarDock === 'left' || state.toolbarDock === 'right';
+      // Complete the dock-edge alignment ternary and close the parenthesis
       anchor.className = 'pointer-events-none absolute inset-0 z-20 flex p-3 ' + (
-        state.toolbarDock === 'bottom' ? 'items-end justify-center pb-safe'
-        : state.toolbarDock === 'left' ? 'items-center justify-start pl-safe'
-        : state.toolbarDock === 'right' ? 'items-center justify-end pr-safe'
-        : 'items-start justify-center'
+        state.toolbarDock === 'bottom' ? 'items-end justify-center'
+          : state.toolbarDock === 'left' ? 'items-center justify-start'
+            : state.toolbarDock === 'right' ? 'items-center justify-end'
+              : 'items-start justify-center'
       );
-      bar.className = `toolbar-shell glass-bar pointer-events-auto relative flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1`;
+      bar.className = `toolbar-shell glass-bar pointer-events-auto relative flex ${isVertical ? 'max-h-full flex-col overflow-y-auto' : 'max-w-full flex-row overflow-x-auto'} items-center gap-1`;
+
+      const undoRedoHtml = `
+        <button type="button" id="undo-btn" class="tool-btn disabled:pointer-events-none disabled:opacity-35" onclick="undo()" title="Undo (⌘Z)" aria-label="Undo">${ICONS.undo}</button>
+        <button type="button" id="redo-btn" class="tool-btn disabled:pointer-events-none disabled:opacity-35" onclick="redo()" title="Redo (⌘⇧Z)" aria-label="Redo">${ICONS.redo}</button>`;
 
       const buttonsHtml = TOOL_DEFS.map((t) => `
         <button type="button" data-tool-btn="${t.id}" data-active="${state.activeTool === t.id}" class="tool-btn" onclick="onToolButtonClick('${t.id}', this)" title="${t.label}" aria-label="${t.label}">${ICONS[t.id]}</button>`).join('');
 
-      // Active color dot reflects whichever color-capable tool is selected (never locks colors to a specific pen!)
-      const activeColorOwner = ['pen', 'highlighter', 'laser'].includes(state.activeTool) ? state.activeTool : 'pen';
+      // Laser stays locked bright red — only Pen & Highlighter own the universal color dots
+      const colorEditable = ['pen', 'highlighter'].includes(state.activeTool);
+      const activeColorOwner = colorEditable ? state.activeTool : 'pen';
       const activeColorVal = (state.toolSettings[activeColorOwner]?.color || '').toLowerCase();
       const colorDots = state.paletteColors.map((hex, idx) => {
-        const isSelected = ['pen', 'highlighter', 'laser'].includes(state.activeTool) && activeColorVal === hex.toLowerCase();
-        return `
-          <button type="button" class="btn-press relative z-[2] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105" style="border-color: ${isSelected ? 'var(--accent)' : 'var(--border-alpha)'}; background: var(--bg-surface); box-shadow: ${isSelected ? '0 0 0 1.5px var(--accent-soft)' : 'none'};" onclick="applyUniversalColor(${idx})" title="Apply color ${hex}">
-            <span class="h-3.5 w-3.5 rounded-full" style="background: ${adaptInkColor(hex, isDarkPaperActive(), state.activeTool === 'highlighter')}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);"></span>
-          </button>`;
+        const isSelected = colorEditable && activeColorVal === hex.toLowerCase();
+        const fillHex = adaptInkColor(hex, isDarkPaperActive(), state.activeTool === 'highlighter');
+        return `<button type="button" class="tb-color-btn" data-active="${isSelected}" style="background: ${fillHex};" onclick="applyUniversalColor(${idx})" title="Apply color ${hex}" aria-label="Color ${hex}"></button>`;
       }).join('');
+
+      // Rainbow RGB circle button (replaces mud brown; opens RGB picker + 5 extra defaults)
+      const rgbBtn = `<button type="button" id="rgb-toolbar-btn" class="tb-color-btn tb-rgb-btn" onclick="toggleRgbPopover(this)" title="RGB Color Picker & more defaults" aria-label="RGB Color Picker"></button>`;
 
       const divider = `<div class="${isVertical ? 'my-0.5 h-px w-6 shrink-0' : 'mx-0.5 h-6 w-px shrink-0'}" style="background: var(--border-alpha);"></div>`;
       const addPageBtn = (!activeDoc || activeDoc.type !== 'board')
@@ -4272,7 +4599,8 @@
           </svg>
         </button>`;
 
-      bar.innerHTML = `<div id="active-tool-pill"></div>${buttonsHtml}${divider}<div class="flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1">${colorDots}</div>${addPageBtn}${divider}${dragHandle}`;
+      bar.innerHTML = `<div id="active-tool-pill"></div>${undoRedoHtml}${divider}${buttonsHtml}${divider}<div class="flex ${isVertical ? 'flex-col' : 'flex-row'} items-center gap-1.5 px-1">${colorDots}${rgbBtn}</div>${addPageBtn}${divider}${dragHandle}`;
+      updateUndoButtons();
 
       if (!toolbarRO && window.ResizeObserver) {
         toolbarRO = new ResizeObserver(() => positionActiveToolPill());
@@ -4282,7 +4610,7 @@
       requestAnimationFrame(() => requestAnimationFrame(positionActiveToolPill));
     }
 
-    // Universal color dot handler: applies color to active tool (or selected strokes) without locking tool/style/size
+    // Universal color dot handler: applies color to Pen/Highlighter (or selection). Laser stays locked bright red!
     function applyUniversalColor(idx) {
       const hex = state.paletteColors[idx];
       if (!hex) return;
@@ -4290,7 +4618,7 @@
         recolorSelected(hex);
         return;
       }
-      if (['pen', 'highlighter', 'laser'].includes(state.activeTool)) {
+      if (['pen', 'highlighter'].includes(state.activeTool)) {
         state.toolSettings[state.activeTool].color = hex;
       } else {
         state.activeTool = 'pen';
@@ -4303,19 +4631,114 @@
 
     function pinCurrentColorToPalette() {
       const toolId = state.activeTool;
-      if (!['pen', 'highlighter', 'laser'].includes(toolId)) return;
+      if (!['pen', 'highlighter'].includes(toolId)) return;
       const hex = (state.toolSettings[toolId].color || '').toLowerCase();
       if (!hex) return;
       const existingIdx = state.paletteColors.findIndex((c) => c.toLowerCase() === hex);
       if (existingIdx !== -1) {
         state.paletteColors.splice(existingIdx, 1);
-      } else if (state.paletteColors.length >= 7) {
+      } else if (state.paletteColors.length >= 6) {
         state.paletteColors.pop();
       }
       state.paletteColors.unshift(hex);
       savePrefs();
       renderToolbar();
       showToast('Added color to toolbar');
+    }
+
+    // RGB Color Picker Popover + 5 Extra Defaults Underneath
+    function toggleRgbPopover(triggerEl) {
+      const pop = document.getElementById('rgb-color-popover');
+      if (!pop) return;
+      const opening = pop.dataset.open !== 'true';
+      closeAllPopovers();
+      if (!opening) return;
+
+      renderRgbPopover();
+      const tr = triggerEl.getBoundingClientRect();
+      const pw = pop.offsetWidth || 236;
+      const ph = pop.offsetHeight || 226;
+      let left = tr.left + tr.width / 2 - pw / 2;
+      let top = tr.bottom + 10;
+      let origin = 'top center';
+      if (state.toolbarDock === 'bottom') { top = tr.top - ph - 10; origin = 'bottom center'; }
+      else if (state.toolbarDock === 'left') { left = tr.right + 12; top = tr.top; origin = 'left top'; }
+      else if (state.toolbarDock === 'right') { left = tr.left - pw - 12; top = tr.top; origin = 'right top'; }
+      left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+      top = Math.max(60, Math.min(window.innerHeight - ph - 16, top));
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+      pop.style.transformOrigin = origin;
+      pop.dataset.open = 'true';
+    }
+
+    function rgbToHex(r, g, b) {
+      const to = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return `#${to(r)}${to(g)}${to(b)}`;
+    }
+
+    function renderRgbPopover() {
+      const pop = document.getElementById('rgb-color-popover');
+      if (!pop) return;
+      const owner = ['pen', 'highlighter'].includes(state.activeTool) ? state.activeTool : 'pen';
+      const curHex = state.toolSettings[owner].color || '#181a1f';
+      const { r, g, b } = hexToRgb(curHex);
+
+      pop.innerHTML = `
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">RGB Picker</span>
+          <label class="flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono-num text-[11px]" style="border-color: var(--border-alpha); background: var(--bg-subtle);">
+            <span class="h-3.5 w-3.5 rounded-full" style="background: ${curHex}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);"></span>
+            <span id="rgb-hex-label">${curHex.toUpperCase()}</span>
+            <input type="color" value="${curHex}" class="sr-only" oninput="applyRgbColor(this.value, true)" />
+          </label>
+        </div>
+        <div class="space-y-2 mb-3">
+          ${[['R', r, '#ef4444'], ['G', g, '#22c55e'], ['B', b, '#3b82f6']].map(([ch, val, col]) => `
+            <div class="flex items-center gap-2">
+              <span class="w-3 text-[11px] font-bold" style="color: ${col};">${ch}</span>
+              <input type="range" min="0" max="255" value="${val}" class="folio-range flex-1" oninput="applyRgbChannel('${ch}', this.value)" />
+              <span id="rgb-val-${ch}" class="font-mono-num w-6 text-right text-[11px] font-semibold" style="color: var(--text-secondary);">${val}</span>
+            </div>`).join('')}
+        </div>
+        <div class="border-t pt-2.5" style="border-color: var(--border-alpha);">
+          <div class="mb-2 text-[10.5px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">More Defaults</div>
+          <div class="flex items-center justify-between gap-1.5">
+            ${RGB_EXTRA_DEFAULTS.map((c) => `
+              <button type="button" class="tb-color-btn !h-7 !w-7" data-active="${curHex.toLowerCase() === c.toLowerCase()}" style="background: ${c};" onclick="applyRgbColor('${c}', true)" aria-label="Color ${c}"></button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function applyRgbChannel(ch, val) {
+      const owner = ['pen', 'highlighter'].includes(state.activeTool) ? state.activeTool : 'pen';
+      const cur = hexToRgb(state.toolSettings[owner].color || '#181a1f');
+      if (ch === 'R') cur.r = Number(val);
+      if (ch === 'G') cur.g = Number(val);
+      if (ch === 'B') cur.b = Number(val);
+      const lbl = document.getElementById(`rgb-val-${ch}`);
+      if (lbl) lbl.textContent = String(Math.round(Number(val)));
+      applyRgbColor(rgbToHex(cur.r, cur.g, cur.b), false);
+    }
+
+    function applyRgbColor(hex, rebuildPop = false) {
+      const target = ['pen', 'highlighter'].includes(state.activeTool) ? state.activeTool : 'pen';
+      if (state.activeTool !== target && !['rectSelect', 'lasso'].includes(state.activeTool)) {
+        state.activeTool = 'pen';
+      }
+      if (['rectSelect', 'lasso'].includes(state.activeTool) && state.selectedIds.size > 0) {
+        recolorSelected(hex);
+      } else {
+        state.toolSettings[target].color = hex;
+      }
+      const hexLbl = document.getElementById('rgb-hex-label');
+      if (hexLbl) {
+        hexLbl.textContent = hex.toUpperCase();
+        hexLbl.previousElementSibling.style.background = hex;
+      }
+      renderToolbar();
+      scheduleRenderActive();
+      if (rebuildPop) renderRgbPopover();
     }
 
     function onToolButtonClick(toolId, el) {
@@ -4401,9 +4824,12 @@
           </div>`;
       } else if (toolId === 'laser') {
         html = `
-          ${renderSwatches([...LASER_SWATCHES, ...PEN_SWATCHES.slice(0, 4)], cfg.color, 'laser')}
-          ${renderSlider('Stroke Width', cfg.size, 4, 16, 0.5, 'px', 'laser', 'size')}
-          ${renderSlider('Stay Time', Math.round((cfg.stayMs ?? 800) / 100) / 10, 0.2, 3.0, 0.1, 's', 'laser', 'stayMs', 1000)}`;
+          <div class="mb-2.5 flex items-center justify-between rounded-[10px] border px-2.5 py-2 text-[11.5px]" style="border-color: var(--border-alpha); background: var(--bg-subtle);">
+            <span style="color: var(--text-secondary);">Laser Color</span>
+            <span class="flex items-center gap-1.5 font-semibold" style="color: #ff1f1f;"><span class="h-2.5 w-2.5 rounded-full" style="background: rgba(255,31,31,0.58);"></span>Bright Red (Fixed)</span>
+          </div>
+          ${renderSlider('Stroke Width', cfg.size, 2, 10, 0.5, 'px', 'laser', 'size')}
+          ${renderSlider('Stay Time', Math.round((cfg.stayMs ?? 1000) / 100) / 10, 0.2, 3.0, 0.1, 's', 'laser', 'stayMs', 1000)}`;
       }
       content.innerHTML = html;
 
@@ -4431,6 +4857,7 @@
       closeAllPopovers();
       const bar = document.getElementById('floating-toolbar');
       const guides = document.getElementById('dock-snap-guides');
+      const ball = document.getElementById('toolbar-drag-ball');
       if (!bar || !stageEl) return;
 
       const barRect = bar.getBoundingClientRect();
@@ -4445,16 +4872,28 @@
         if (g) { g.style.width = `${Math.round(shortSide)}px`; g.style.height = `${Math.round(longSide)}px`; }
       });
 
+      // Collapse toolbar into a small white floating ball following the pointer until released
+      bar.dataset.dragging = 'true';
+      if (ball) {
+        ball.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) scale(1)`;
+        ball.dataset.visible = 'true';
+        ball.dataset.snapping = 'false';
+      }
+
       guides.classList.remove('hidden');
       toolbarDragState = { targetDock: state.toolbarDock };
 
       const onMove = (ev) => {
+        if (ball) {
+          ball.style.transform = `translate3d(${ev.clientX}px, ${ev.clientY}px, 0) scale(1)`;
+        }
         const sr = stageEl.getBoundingClientRect();
         const x = ev.clientX - sr.left, y = ev.clientY - sr.top;
         const dTop = y, dBot = sr.height - y, dLeft = x, dRight = sr.width - x;
         const min = Math.min(dTop, dBot, dLeft, dRight);
         const dock = min === dBot ? 'bottom' : min === dLeft ? 'left' : min === dRight ? 'right' : 'top';
         toolbarDragState.targetDock = dock;
+        if (ball) ball.dataset.snapping = dock !== state.toolbarDock ? 'true' : 'false';
         ['top', 'bottom', 'left', 'right'].forEach((k) => {
           document.getElementById(`dock-guide-${k}`).dataset.active = k === dock ? 'true' : 'false';
         });
@@ -4465,19 +4904,29 @@
         ['top', 'bottom', 'left', 'right'].forEach((k) => {
           document.getElementById(`dock-guide-${k}`).dataset.active = 'false';
         });
+        if (ball) {
+          ball.dataset.visible = 'false';
+          ball.dataset.snapping = 'false';
+          ball.style.transform = 'translate3d(-100px, -100px, 0) scale(0.55)';
+        }
+        bar.dataset.dragging = 'false';
         if (toolbarDragState && toolbarDragState.targetDock !== state.toolbarDock) {
           state.toolbarDock = toolbarDragState.targetDock;
           savePrefs();
           renderToolbar();
           fitView(true);
+        } else {
+          requestAnimationFrame(positionActiveToolPill);
         }
         toolbarDragState = null;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
       };
 
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
     /* =========================================================================
@@ -4573,8 +5022,11 @@
     function handleFileInputChange(e) {
       const file = e.target.files?.[0];
       e.target.value = '';
-      if (!file) return;
-      const folderId = state.libraryFilter.startsWith('folder:') ? state.libraryFilter.slice(7) : null;
+      if (!file) { pendingUploadFolderId = undefined; return; }
+      const folderId = pendingUploadFolderId !== undefined
+        ? pendingUploadFolderId
+        : (state.libraryFilter.startsWith('folder:') ? state.libraryFilter.slice(7) : null);
+      pendingUploadFolderId = undefined;
       importFileObject(file, folderId);
     }
 
@@ -4787,7 +5239,7 @@
     function initGlobalListeners() {
       // Margin click dismiss for popovers
       document.addEventListener('pointerdown', (e) => {
-        const insidePop = e.target.closest('.popover-panel, #folder-color-popover, #pages-drawer, #tool-popover, #filter-btn, #editor-more-btn, #pages-toggle-btn, .mac-dot, [data-tool-btn]');
+        const insidePop = e.target.closest('.popover-panel, #folder-color-popover, #rgb-color-popover, #rgb-toolbar-btn, #pages-drawer, #tool-popover, #filter-btn, #editor-more-btn, #pages-toggle-btn, .mac-dot, [data-tool-btn]');
         if (!insidePop) closeAllPopovers();
       });
 
@@ -4796,6 +5248,8 @@
           resizeCanvases();
           positionActiveToolPill();
           positionSelectionBar();
+        } else {
+          updateLibraryGridColumns();
         }
         closeQDonut();
       });
@@ -4829,6 +5283,7 @@
         stageEl = document.getElementById('canvas-stage');
         baseCanvas = document.getElementById('base-canvas');
         activeCanvas = document.getElementById('active-canvas');
+        cachedFontSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim() || cachedFontSans;
 
         const [savedPrefs, savedDocs, savedFolders] = await Promise.all([
           dbGet('prefs'),
@@ -4846,27 +5301,58 @@
           if (typeof savedPrefs.darkPaperInvert === 'boolean') state.darkPaperInvert = savedPrefs.darkPaperInvert;
           if (typeof savedPrefs.mouseDraws === 'boolean') state.mouseDraws = savedPrefs.mouseDraws;
           if (Array.isArray(savedPrefs.paletteColors) && savedPrefs.paletteColors.length > 0) {
-            state.paletteColors = savedPrefs.paletteColors.filter((c) => typeof c === 'string' && c.startsWith('#'));
+            // Strip legacy muddy brown (#c26d09) and keep clean full-bleed toolbar swatches (max 6 alongside RGB wheel)
+            const cleaned = savedPrefs.paletteColors
+              .filter((c) => typeof c === 'string' && c.startsWith('#') && c.toLowerCase() !== '#c26d09')
+              .slice(0, 6);
+            state.paletteColors = cleaned.length > 0 ? cleaned : [...DEFAULT_PALETTE_COLORS];
           } else if (Array.isArray(savedPrefs.presets) && savedPrefs.presets.length > 0) {
-            // Migrate old presets cleanly to universal unlocked pen colors (drop highlighter squares)
             const seen = new Set();
             const migrated = [];
             for (const p of savedPrefs.presets) {
-              if (p && p.tool !== 'highlighter' && typeof p.color === 'string' && !seen.has(p.color.toLowerCase())) {
+              if (p && p.tool !== 'highlighter' && typeof p.color === 'string' && p.color.toLowerCase() !== '#c26d09' && !seen.has(p.color.toLowerCase())) {
                 seen.add(p.color.toLowerCase());
                 migrated.push(p.color);
               }
             }
-            if (migrated.length > 0) state.paletteColors = migrated;
+            if (migrated.length > 0) state.paletteColors = migrated.slice(0, 6);
           }
         }
+        // Always enforce locked bright red laser defaults
+        state.toolSettings.laser = { color: '#ff1f1f', size: 3.5, stayMs: 1000 };
 
-        if (Array.isArray(savedDocs) && savedDocs.length > 0) {
-          state.docs = savedDocs.map(hydrateDoc);
-          state.folders = (Array.isArray(savedFolders) ? savedFolders : []).map((f) => ({ ...f, parentId: f.parentId || null }));
+        // Strip legacy default demo files & empty demo folders without touching user-created items
+        const DEFAULT_DOC_IDS = new Set(['doc_cs101_graphs', 'doc_folio_board', 'doc_algo_scratch']);
+        const DEFAULT_FOLDER_IDS = new Set(['fld_cs101', 'fld_algo']);
+        let migratedDefaults = false;
+
+        if (Array.isArray(savedDocs)) {
+          const filteredDocs = savedDocs.filter((d) => !DEFAULT_DOC_IDS.has(d?.id));
+          if (filteredDocs.length !== savedDocs.length) migratedDefaults = true;
+          state.docs = filteredDocs.map(hydrateDoc);
         } else {
-          seedDemoData();
+          state.docs = [];
         }
+
+        if (Array.isArray(savedFolders)) {
+          let folders = savedFolders.map((f) => ({ ...f, parentId: f.parentId || null }));
+          let removedAny = true;
+          while (removedAny) {
+            removedAny = false;
+            folders = folders.filter((f) => {
+              if (!DEFAULT_FOLDER_IDS.has(f.id)) return true;
+              const hasDocs = state.docs.some((d) => d.folderId === f.id);
+              const hasKids = folders.some((other) => other.parentId === f.id);
+              if (!hasDocs && !hasKids) { removedAny = true; migratedDefaults = true; return false; }
+              return true;
+            });
+          }
+          state.folders = folders;
+        } else {
+          state.folders = [];
+        }
+
+        if (migratedDefaults) scheduleSave();
 
         applyTheme();
         updateViewToggleIcon();
